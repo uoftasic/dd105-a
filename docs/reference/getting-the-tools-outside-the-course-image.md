@@ -124,13 +124,13 @@ they do in the workspace.
 Labs 06 and 07 use the register model's back door, which reaches signals through VPI, and Verilator
 lets VPI see a signal only if it is marked public. Each of those labs marks its signals one at a
 time in `tb/router_regs.vlt`, because the option that marks every signal public breaks the UVM build
-on Verilator 5.050. [The UVM register layer](register-layer.md#the-back-door) explains the back
+on Verilator 5.054. [The UVM register layer](register-layer.md#the-back-door) explains the back
 door and that file.
 
 ## The constraint solver
 
 Verilator hands every constrained `randomize()` to an external SMT solver, named by the environment
-variable `VERILATOR_SOLVER`. Verilator 5.050's documentation says that if the variable isn't set,
+variable `VERILATOR_SOLVER`. Verilator 5.054's documentation says that if the variable isn't set,
 it uses the solver supplied or found when Verilator was configured, or `z3 --in` if that is empty.
 In the course image the configured solver is empty (`verilator -V` prints `VERILATOR_SOLVER   = `)
 and `z3` isn't installed, so `uvm.mk` puts `VERILATOR_SOLVER="yices-smt2 --incremental"` in the

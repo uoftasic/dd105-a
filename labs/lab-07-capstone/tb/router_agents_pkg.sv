@@ -38,15 +38,8 @@
 // there is no reset, so a test that never resets runs cycle for cycle as it
 // did in Lab 06.
 //
-// Every virtual interface is written out in full (`virtual stream_src_if`),
-// never through a typedef: on Verilator 5.050 a class in a package that
-// reached an interface through a typedef read 0 from every clocking-block
-// input, with no warning; 5.054 doesn't (labs/ref/README.md has the probe).
-//
 // Every driver waits for a clock edge, @(vif.cb), before its first drive of an
-// item. A drive issued in the same time step as an edge but after the
-// sequencer handed over the item lands a cycle late on this simulator, and
-// starting from the edge avoids that.
+// item, so an item starts at an edge whenever the sequencer hands it over.
 
 package router_agents_pkg;
   import uvm_pkg::*;
@@ -291,8 +284,9 @@ package router_agents_pkg;
   // beat appears (pre_ready), or it rises once the beat has been on offer for
   // delay cycles after the first. The delay's range is drawn in
   // pre_randomize() with randcase, and the solver picks the delay inside it.
-  // A dist on delay would fail on this simulator as soon as a sequence
-  // constrained delay as well, with randomize() with {...} (Lab 03, Part 3).
+  // A dist on dsel would weight the ranges right on Verilator 5.054 but
+  // leave the delays inside a range uneven (labs/ref/probes/dist_weights.sv
+  // shows the same for packet lengths).
   class out_ready_item extends uvm_sequence_item;
     `uvm_object_utils(out_ready_item)
     bit               pre_ready;   // out_ready is already 1 when the beat appears

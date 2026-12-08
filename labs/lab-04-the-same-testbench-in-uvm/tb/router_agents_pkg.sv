@@ -14,15 +14,8 @@
 //   router_one_seq   one packet that the test made itself
 //   apb_rw_seq       one APB transfer
 //
-// Every virtual interface is written out in full (`virtual stream_src_if`),
-// never through a typedef: on Verilator 5.050 a class in a package that
-// reached an interface through a typedef read 0 from every clocking-block
-// input, with no warning; 5.054 doesn't (labs/ref/README.md has the probe).
-//
 // Every driver waits for a clock edge, @(vif.cb), before its first drive of an
-// item. A drive issued in the same time step as an edge but after the
-// sequencer handed over the item lands a cycle late on this simulator, and
-// starting from the edge avoids that.
+// item, so an item starts at an edge whenever the sequencer hands it over.
 
 package router_agents_pkg;
   import uvm_pkg::*;

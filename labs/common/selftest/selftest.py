@@ -395,8 +395,8 @@ def cases():
 def wave_scopes(fst):
     """The waves hold the top, the interface, the ALU and its bound assertion,
     and no variable from any package: not uvm_pkg's statics, not
-    st_bug_pkg::bug_id. (Verilator 5.050 still lists a few package scopes,
-    empty, with dd105_trace.vlt on.)"""
+    st_bug_pkg::bug_id. (Verilator 5.050 and 5.054 still list a few package
+    scopes, empty, with dd105_trace.vlt on.)"""
     def check():
         if not os.path.exists(fst):
             return [f"{fst} is missing"]

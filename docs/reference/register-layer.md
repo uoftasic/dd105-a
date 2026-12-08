@@ -93,6 +93,7 @@ signal. This is the line for `CTRL`:
 public_flat_rw -module "router_regs" -var "en_q"
 ```
 
-The lab names the signals one at a time because on Verilator 5.050 the UVM build breaks with
-`--public-flat-rw`, the command-line flag that marks every signal public. Lab 06, Part 6, measures
+The lab names the signals one at a time because on Verilator 5.054 the UVM build breaks with
+`--public-flat-rw`, the command-line flag that marks every signal public: g++ stops with an error
+in the C++ generated for UVM's `uvm_config_object_wrapper`. Lab 06, Part 6, measures
 what `peek` and `poke` do on the router.

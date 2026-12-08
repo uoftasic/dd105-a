@@ -29,7 +29,7 @@ proves it still does.
 | `alu/cheat/st_cheat_test.sv` | a test that reads `+BUG` and `st_bug_pkg::bug_id`; never compiled |
 | `alu/broken/st_syntax_error.sv` | a file that does not compile |
 | `nba/nba_repro.sv` | the Verilator 5.054 nonblocking-assignment trap: a module task in a loop loses it, three class and interface shapes don't. Built on its own. |
-| `logs/<scenario>/` | `run.log` and `exit_status` from a real run of each scenario, recorded in `asic-edu/gui-rig:2026.08` |
+| `logs/<scenario>/` | `run.log` and `exit_status` from a real run of each scenario, recorded in `hpretl/iic-osic-tools:2026.11` |
 
 ## The fixtures
 

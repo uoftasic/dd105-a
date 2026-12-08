@@ -196,17 +196,15 @@ That works because the APB driver fills in the item's `rdata` before it calls `i
 ## Driving from a clock edge
 
 Lab 04's drivers wait for a clock edge before their first drive of an item, as the example's driver
-does with `@(vif.drv_cb)` straight after `get_next_item()`. They do it because of a timing problem
-in this simulator that turned up while the course's reference testbench was being written
-([`labs/ref/README.md`](https://github.com/uoftasic/dd105-a/tree/main/labs/ref), "A
-clocking-block drive after an NBA-region wait"). `try_next_item()` doesn't return until the
-nonblocking assignments of its time step have been made. If the driver then issues a drive through
-the clocking block in that same time step, and the time step is a clock edge, the drive takes
-effect at the next edge instead of this one. The same thing happens to Lab 04's drivers, which use
-`get_next_item()`, when the sequencer hands one of them an item in the time step of an edge and the
-driver drives straight away. Waiting for an edge after getting the item puts every drive at
-the start of a time step. Lab 01's driver calls `try_next_item()` instead of `get_next_item()`,
-and it too asks for the item before it waits for the edge.
+does with `@(vif.drv_cb)` straight after `get_next_item()`. That way every item starts right after
+an edge, wherever in the cycle the sequencer handed it over. A drive through the clocking block
+issued in the time step of an edge, after the edge, takes effect at that edge plus the output skew,
+even right after `try_next_item()`, which doesn't return until the nonblocking assignments of its
+time step have been made. The reference testbench has a probe that shows it
+([`labs/ref/README.md`](https://github.com/uoftasic/dd105-a/tree/main/labs/ref), "A clocking-block
+drive after an NBA-region wait"). Lab 01's driver also asks for its item before it waits for the
+edge, but with `try_next_item()`, which comes back in the same time step whether or not the
+sequencer has one, so at the edge it knows whether the cycle has a vector.
 
 Drive through the clocking block too, as every driver on this page does. On Verilator 5.054,
 a module-level task that does `x <= 1; @(posedge clk); x <= 0;` loses some of its assignments when

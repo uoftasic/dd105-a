@@ -216,7 +216,7 @@ VPI, and Verilator lets VPI see a signal only if it's marked public. Lab 06's
 `tb/router_regs.vlt` marks the five signals that hold `CTRL`, `STATUS`, `INT_EN` and `DROP_CNT`
 (`DROP_CNT`'s two counters are separate signals), one line each. It names them one at a time
 because the flag that makes every signal public, `--public-flat-rw`, breaks the UVM build on
-Verilator 5.050.
+Verilator 5.054.
 
 Lab 06's `router_backdoor_test` measures whether a poke sticks on the router. It pokes `CTRL`,
 `INT_EN` and `DROP_CNT`, and peeks each one at once, one rising edge later and two rising edges

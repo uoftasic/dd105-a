@@ -162,11 +162,7 @@ What goes into the router, and what comes out of output 0, packet by packet?
    wired to output 0's. Both have the same type, so one `monitor` class watches either. The
    clocking block samples with `#1step`, so after `@(vif.cb)` returns at a rising edge,
    `vif.cb.valid` is the value that `valid` had just before that edge, which the specification
-   calls its value in the cycle that the edge ends. The type is written out in full,
-   `virtual stream_mon_if`, and never through a `typedef`. On Verilator 5.050, when a class in a
-   package reached an interface through a typedef of its virtual interface type, the class read 0
-   from every clocking-block input, with no warning. 5.054 reads the same values either way, and
-   the labs still write the type out in full.
+   calls its value in the cycle that the edge ends.
 
 2. This is the golden router taking one packet on its input and delivering it on output 0:
 

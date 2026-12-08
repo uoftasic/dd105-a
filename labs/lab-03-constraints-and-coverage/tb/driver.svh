@@ -14,11 +14,6 @@
 // rising edge, and `@(vif.cb)` waits for that edge, so a loop of the form
 // "drive, @(vif.cb), look at what was sampled" does one clock cycle per
 // iteration and never races the router's flip-flops.
-//
-// The virtual interface types are written out in full (`virtual
-// stream_src_if`) and never through a typedef. On Verilator
-// 5.050, a class in a package that reached an interface through a typedef of
-// a virtual interface read 0 from every clocking-block input; 5.054 doesn't.
 
 class driver;
   virtual stream_src_if vif;

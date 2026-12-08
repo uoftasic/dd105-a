@@ -99,11 +99,12 @@ monitor each fetch their own interface from the database, in `build_phase`.
 
 ### A typedef of a virtual interface type
 
-On Verilator 5.050, a class in a package read wrong values from a clocking block if it reached the
-interface through a `typedef` of the virtual interface type. Verilator 5.054 reads them correctly.
-The example's `typedef_test` waits for the end of reset and then sets `CTRL.EN`, while two monitor
-classes in one package print what their clocking block sampled at each rising edge. One declares its handle as `virtual rtr_mon_if`, and
-the other as `rtr_mon_vif_t`, after `typedef virtual rtr_mon_if rtr_mon_vif_t;`. The interface has
+Many testbenches give a virtual interface type a shorter name with a `typedef`, as in
+`typedef virtual rtr_mon_if rtr_mon_vif_t;`. The new name stands for the same type, so a handle
+declared either way reaches the same interface and reads the same values. The example's
+`typedef_test` shows it. It waits for the end of reset and then sets `CTRL.EN`, while two monitor
+classes in one package print what their clocking block sampled at each rising edge. One declares
+its handle as `virtual rtr_mon_if`, and the other as `rtr_mon_vif_t`. The interface has
 two identical clocking blocks, `cb_a` and `cb_b`. The first class reads `cb_a` and the second
 reads `cb_b`, so each block is only ever read through one kind of handle. Apart from that, the two
 classes are the same. They printed:
@@ -120,11 +121,8 @@ classes are the same. They printed:
 ```
 
 The reset was over at all four edges. Both classes read `rst_n` as 1 at each of them, and
-`in_ready` as 1 from 65 ns on, once `CTRL.EN` was set. On Verilator 5.050 the class that used the
-typedef read 0 from every clocking-block input at every edge, and Verilator gave no warning at
-build time and no error at run time. That's why every class in the labs writes its virtual
-interface type out in full, as in `virtual stream_mon_if`, which works on both versions, and the
-comment at the top of Lab 02's `driver.svh` gives this reason.
+`in_ready` as 1 from 65 ns on, once `CTRL.EN` was set. The classes in the labs write the type out
+in full, as in `virtual stream_mon_if`, but a typedef would work as well.
 
 ## Clocking blocks
 
@@ -276,16 +274,16 @@ on the order in which Verilator commits two nonblocking assignments in one time 
 
    </details>
 
-4. Your monitor reads 0 from every clocking-block input, though the waveform shows the signals
-   going to 1. What's the first thing to look for in your code?
+4. After `typedef virtual stream_mon_if mon_vif_t;`, a class has a member `mon_vif_t vif`. Can
+   you assign it a handle declared as `virtual stream_mon_if`, and does it then read what a
+   `virtual stream_mon_if` handle reads?
 
    <details>
    <summary>Answer</summary>
 
-   On Verilator 5.050, a typedef of the virtual interface type. A class that reached the interface
-   through `typedef virtual ... t;` read 0 from every clocking-block input there, with no warning.
-   Verilator 5.054 reads the same values through either kind of handle. Writing the type out in
-   full, as `virtual stream_mon_if`, works on both.
+   Yes to both. The typedef is another name for the same type, so the assignment needs no cast, and
+   the two handles reach the same interface instance. In `typedef_test`, the class that used
+   `rtr_mon_vif_t` printed the same values at every edge as the one that used `virtual rtr_mon_if`.
 
    </details>
 

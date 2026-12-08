@@ -104,13 +104,13 @@ seeds 1 to 5, `make check-all BUG_LIST="B06 B12 B13 B10"`:
 | Stall test | B12 | B06, B13, B10 | Seed 1 stall test, golden |
 |---|---|---|---|
 | as shipped: Lab 03's random routes, the stalled output ready in 5% of cycles and the other in 100% | caught on every seed; on seed 1 first in phase 1, cycle 24 | caught | 373 FULL of 805 packets; 1741 beats checked |
-| every enabled route to the stalled output, the other output idle (5% and 100%) | caught on every seed; on seed 1 first in phase 2: `output 1: got 2b in cycle 1701, expected 88` | caught | 713 FULL; 352 beats checked |
-| the same routes, both sinks at 0% | MISSED on every seed | caught (B06 with 35 to 50 errors, B10 with 12) | 790 FULL; 52 beats checked |
+| every enabled route to the stalled output, the other output idle (5% and 100%) | caught on every seed; on seed 1 first in phase 2: `output 1: got c0 last in cycle 1699, expected 8a` | caught | 720 FULL; 343 beats checked |
+| the same routes, both sinks at 0% | MISSED on every seed | caught (B06 with 23 to 50 errors, B10 with 12) | 789 FULL; 57 beats checked |
 
 Keeping the other output idle doesn't keep B12 out: in phases 2 and 4 output 1 is stalled with
 traffic while `out0_ready` is 1. Each `out_ready_driver` flips its own coin every cycle, so the
 two signals stay equal only when both sinks are at 0% or both at 100%. With both stalled, the
-stall test drops nearly every packet as FULL and checks 52 beats instead of 1741, and Part 3 would
+stall test drops nearly every packet as FULL and checks 57 beats instead of 1741, and Part 3 would
 have to ask for a stalled sink on an output that gets no packets. So the solution keeps the side
 catch.
 

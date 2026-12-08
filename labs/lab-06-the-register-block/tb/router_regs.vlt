@@ -5,9 +5,10 @@
 // signal by its hierarchical name through VPI, and Verilator lets VPI see a
 // signal only if it's marked public. These are the five flip-flop variables
 // that hold CTRL, STATUS, INT_EN and DROP_CNT inside router_regs; the HDL
-// paths in tb/router_ral_pkg.sv name them. The course's research found that
-// the command-line flag that marks everything public (--public-flat-rw)
-// breaks the UVM build on this simulator (5.050), so only these five are.
+// paths in tb/router_ral_pkg.sv name them. The command-line flag that marks
+// everything public (--public-flat-rw) breaks the UVM build on Verilator
+// 5.050 and 5.054 (g++ stops in uvm_config_object_wrapper's clone()), so
+// only these five are.
 public_flat_rw -module "router_regs" -var "en_q"
 public_flat_rw -module "router_regs" -var "status_q"
 public_flat_rw -module "router_regs" -var "int_en_q"

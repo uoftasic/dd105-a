@@ -31,6 +31,6 @@ UVM_FATAL :    1
 
 - third_party/uvm/src/base/uvm_test_runner.svh:322: Verilog $finish
 UVM_FATAL @ 0: reporter [NOCOMP] No components instantiated. You must either instantiate at least one component before calling run_test or use run_test to do so. To run a test using run_test, use +UVM_TESTNAME or supply the test name in the argument to run_test(). Exiting simulation.
-- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
 - Verilator: $finish at 0s; walltime 0.004 s; speed 0.000 s/s
-- Verilator: cpu 0.004 s on 1 threads; allocated 43 MB
+- Verilator: cpu 0.004 s on 1 threads; allocated 19 MB

@@ -188,13 +188,6 @@ the test kept the handles, your Part 3 stall test can change `ocfg[p].ready_pct`
 a run. Each `out_ready_driver` reads `ready_pct` again every cycle, so it follows the change at
 the next clock edge.
 
-Write the type of a virtual interface out in full, as in `virtual stream_src_if`, and don't reach
-it through a `typedef`. On Verilator 5.050, a class in a package that reached an interface through
-a `typedef` of the virtual interface read 0 from every clocking-block input, with no warning, so
-the labs' packages don't use one. Verilator 5.054 reads the same values through either kind of
-handle, and the labs still write the type out in full. `labs/ref/README.md` has the probe that
-showed it.
-
 ## Check yourself
 
 1. `fac_equal_test` and `mon_rand_test` both extend `mon_base_test`, and `fac_equal_test` adds a

@@ -58,8 +58,8 @@ package alu_pkg;
       super.new(name);
     endfunction
 
-    // A plain %s for the name: on Verilator 5.050, a %-4s here made every
-    // %02h after it drop its leading zero.
+    // A plain %s for the name: on Verilator 5.050 and 5.054, a %-4s here
+    // makes every %02h after it drop its leading zero.
     function string convert2string();
       return $sformatf("%s A=%02h B=%02h -> ALUout=%02h N=%0b Z=%0b",
                        op.name(), A, B, ALUout, N, Z);
@@ -132,9 +132,8 @@ package alu_pkg;
     endfunction
 
     // One vector per clock cycle, with valid low in a cycle that has none.
-    // try_next_item() comes before the wait for the clock edge: it returns
-    // late in its time step, and a vector driven after it would land a
-    // cycle late.
+    // The driver asks for the next vector before it waits for the clock
+    // edge, so at the edge it knows whether the cycle has one.
     task run_phase(uvm_phase phase);
       vif.drv_cb.valid <= 0;
       forever begin

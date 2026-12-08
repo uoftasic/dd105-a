@@ -749,28 +749,12 @@ package router_env_pkg;
 
     // Every packet: how long, where it was going, what happened to it, and
     // how full its output was when its header was decided.
-    //
-    // A coverpoint that is part of a cross has every bin written out: this
-    // simulator turns an array of bins such as `bins len[] = {[2:7]}` into a
-    // single bin when its coverpoint is crossed, without a warning.
     covergroup cg_pkt with function sample(int len, int dst, int act, int level);
       cp_len: coverpoint len {
-        bins len1 = {1};
-        bins len2 = {2};
-        bins len3 = {3};
-        bins len4 = {4};
-        bins len5 = {5};
-        bins len6 = {6};
-        bins len7 = {7};
-        bins len8 = {8};
+        bins len[] = {[1:8]};
         bins oversize = {[9:64]};
       }
-      cp_dst: coverpoint dst {
-        bins dst0 = {0};
-        bins dst1 = {1};
-        bins dst2 = {2};
-        bins dst3 = {3};
-      }
+      cp_dst: coverpoint dst { bins dst[] = {[0:3]}; }
       cp_act: coverpoint act {
         bins noroute = {0};
         bins full = {1};

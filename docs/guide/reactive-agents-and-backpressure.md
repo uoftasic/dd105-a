@@ -118,12 +118,10 @@ then drives `ready` to 0 for the next cycle, and asks again in the middle of tha
 Lab 05's `out_ready_driver` has the same shape, and Part 3 asks you why it uses
 `try_next_item()`.
 
-On Verilator 5.050, a drive issued in the same time step as a clock edge, but after the sequencer
-has handed over an item, lands a cycle late. The labs found this, and the comment at the top of
-`tb/router_agents_pkg.sv` in Labs 04 to 07 records it. This is the second reason the driver's
-loop is split between the edge and the middle of the cycle; the first is to look at `valid` once
-it has settled. When the driver asks for items in the middle of the cycle and drives only from an
-edge, the handover and the drive happen in different time steps.
+The loop is split between the edge and the middle of the cycle so that the driver looks at `valid`
+only once it has settled. A drive through the clocking block in the time step of a clock edge, made
+after the edge, takes effect at that edge plus the output skew, even when the driver has just come
+back from `try_next_item()` (one of the probes in `labs/ref/probes` shows it).
 
 The rest of the loop counts the cycles the beat has been on offer, starting from the first cycle it
 appears, and sets `rdy` once the item's delay has gone by. You'll write that countdown for the

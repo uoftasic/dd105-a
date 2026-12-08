@@ -143,67 +143,74 @@ between 30 s and 134 s, and six of the eight took more than 100 s. A run that ne
 (a new seed, test or plusarg) started and finished `router_smoke_test` in 0.5 s, and
 `router_all_test` takes about 6 s.
 
-## Verilator 5.050 workarounds
+## Simulator probes
 
-The course's list of Verilator 5.050 limits shaped the stimulus and the checks: the base test turns
-`UVM_ERROR` into a failing exit status, coverpoints are written `with function sample`, the
-Makefile raises the error limit for the assertions, and the register model uses no back door. Four
-more turned up while this environment was written. Each has a probe in `probes/` (`bash run.sh`
-there, in the course image, builds and runs all four), and the output below is from that script on
-Verilator 5.050.
+Two choices here come from how a UVM run behaves on Verilator: the base test turns `UVM_ERROR` into
+a failing exit status, because the run otherwise ends with exit status 0, and the Makefile raises
+the error limit for the assertions. Four more questions about Verilator each have a probe in
+`probes/` (`bash run.sh` there, in the course image, builds and runs all four), and the output
+below is from that script on Verilator 5.054.
 
-**A typedef of a virtual interface.** A class in a package that reaches an interface through
-`typedef virtual pif pif_vif;` reads 0 from every clocking-block input, at every edge, with no
-warning; the same class reading through `virtual pif` sees the right values. So the packages here write the interface types out in full.
-On Verilator 5.054 the guide's `typedef_test` reads the same values through both kinds of handle.
+**A typedef of a virtual interface.** A class in a package reads one clocking block through
+`virtual pif` and another, identical one through `typedef virtual pif pif_vif;`:
 
 ```
-edge 1: through virtual pif, mon_a.cycle = 1; through the typedef, mon_b.cycle = 0
-edge 2: through virtual pif, mon_a.cycle = 2; through the typedef, mon_b.cycle = 0
+edge 1: through virtual pif, mon_a.cycle = 1; through the typedef, mon_b.cycle = 1
+edge 2: through virtual pif, mon_a.cycle = 2; through the typedef, mon_b.cycle = 2
 ```
+
+Both handles read the same values.
 
 **A clocking-block drive after an NBA-region wait.** `try_next_item()` waits for the NBA region
-before it returns. A drive through the clocking block issued after that wait, in the same time
-step as the edge, takes effect at the next edge plus the skew instead of this one:
+before it returns. The probe drives `r` through the clocking block right after an edge, and `s`
+after such a wait in the same time step as the edge:
 
 ```
 5000: drive r
 6000: r is 1
 15000: drive s, after an NBA wait
-26000: s is 1
+16000: s is 1
 ```
 
-So the three drivers here work in two steps per cycle: at the falling edge they look at the pins
-(did the beat move? did the transfer complete?), ask the sequencer for the next item, and decide
-what the next cycle holds; right after the rising edge they drive it. This is also what lets the
-APB driver run transfers back to back: `router_regs_test` on seed 1 started 835 transfers in the
-cycle after the previous one completed.
+Both drives take effect one output skew after the edge they were issued at. The three drivers here work in two steps per cycle: at the
+falling edge, when the signals have settled, they look at the pins (did the beat move? did the
+transfer complete?), ask the sequencer for the next item, and decide what the next cycle holds;
+right after the rising edge they drive it. This is also what lets the APB driver run transfers back
+to back: `router_regs_test` on seed 1 started 835 transfers in the cycle after the previous one
+completed.
 
-**An array of bins on a crossed coverpoint.** `bins a[] = {[0:3]}` gives four bins on a coverpoint
-that isn't crossed, and one bin, named `a`, on one that is:
-
-```
-__vlAnonCG_cg.cp_crossed.a 8
-__vlAnonCG_cg.cp_alone.b[0] 2
-```
-
-So every coverpoint in a cross here has its bins written out one by one. On Verilator 5.054 the
-guide's coverage example gets four bins from `bins w[] = {[0:3]}` on a crossed coverpoint.
-
-**`dist` with named constants.** `dist` gets the distribution wrong when its values are enum names
-or localparams, and right when they are literals. With weights 20/50/20/10 on a selector, 1,000
-draws each:
+**An array of bins on a crossed coverpoint.** `bins a[] = {[0:3]}` on a coverpoint that is crossed,
+and `bins b[] = {[0:3]}` on one that isn't, both give four bins (the cross gets eight):
 
 ```
-enum values, dist:       0 0 0 1000
-localparam values, dist: 73 557 356 14
-literal values, dist:    206 492 201 101
-randcase:                182 526 184 108
+ppkg::c::cg.cp_crossed.a[0] 2
+ppkg::c::cg.cp_crossed.a[1] 2
+ppkg::c::cg.cp_crossed.a[2] 2
+ppkg::c::cg.cp_crossed.a[3] 2
+ppkg::c::cg.cp_alone.b[0] 2
 ```
 
-So the packet length kind and the sink's delay range are drawn with `randcase` in
-`pre_randomize()`, and the solver picks the length and delay from the chosen range. On Verilator
-5.054 the guide's `cr_dist_test` gets weights written with enum names right.
+`cg_pkt` in `router_env_pkg.sv` uses such arrays for `cp_len` and `cp_dst`, which it crosses with `cp_act`.
+
+**`dist` with named constants.** Weights 20/50/20/10 on a length kind, 1,000 draws each, with the
+kind's values as enum names, as localparams and as literals, and with the kind drawn by `randcase`
+in `pre_randomize()` instead. The last two lines count lengths 2 to 7 in the draws of the 2-to-7
+kind, which nothing weights:
+
+```
+enum values, dist:       205 489 210 96
+localparam values, dist: 199 507 200 94
+literal values, dist:    205 478 207 110
+randcase:                190 517 184 109
+randomize() failures:    0
+lengths 2-7, literal dist: 120 126 60 56 55 61
+lengths 2-7, randcase:     104 103 73 77 85 75
+```
+
+All four weight the kinds right. Inside the 2-to-7 kind, though, the `dist` drew lengths 2 and 3
+about twice as often as 4 to 7, while `randcase` spread them more evenly (73 to 104 draws each,
+against an even share of about 86). So the packet length kind and the sink's delay range are drawn
+with `randcase`, and the solver picks the length and delay from the chosen range.
 
 ## Files
 
