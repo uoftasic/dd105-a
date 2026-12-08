@@ -141,7 +141,8 @@ the run still passes.
 The build also bakes the solver into the simulator, as its default for a run that you start by hand
 rather than through `make`. Verilator 5.054 gets this wrong when the value has a space in it. It
 writes `yices-smt2 --incremental` into the simulator as `yices-smt2\ --incremental`, which no shell
-can run, and a run that relies on that default fails with exit status 127. So `uvm.mk` runs
+can run. In a run that relies on that default, starting the solver fails with exit status 127,
+and every constrained `randomize()` returns 0. So `uvm.mk` runs
 Verilator with the variable unset and passes the default as a define of its own
 (`-DVM_SOLVER_DEFAULT`, in the table above).
 
@@ -159,7 +160,7 @@ make: *** [../common/uvm.mk:243: solver-check] Error 1
 ```
 
 Every constraint result in the course was measured with Yices, including Lab 03's experiments that
-compare Verilator 5.050 with what the standard says. We haven't run the labs with another solver.
+compare Verilator 5.054 with what the standard says. We haven't run the labs with another solver.
 
 Yices's README gives these commands for installing it on other systems (*untested by us*):
 
@@ -200,12 +201,12 @@ needs `verilator_coverage`, which is installed with Verilator.
 
 ## Verilator 5.054
 
-The expected outputs in the labs come from Verilator 5.054 and 5.050, apart from the outputs of
-Lab 01's cocotb testbench, which runs on Icarus Verilog. The simulator's limits that the course
-teaches you to work around were found on 5.050: what `solve...before` and `dist` do, how coverage
-is counted, and which ways of driving a signal lose a nonblocking assignment. Verilator 5.054 fixes
-some of them, and the guide pages say which. Another version may print different
-numbers, and it may fix a limit or add one. Verilator's install guide warns that distribution
+The expected outputs in the labs come from Verilator 5.054, apart from the outputs of Lab 01's
+cocotb testbench, which runs on Icarus Verilog. The guide pages say where 5.054 differs from the
+standard: how it spreads values once a `dist` or `solve...before` weights a selector, `sum()` on a
+dynamic array, and which ways of driving a signal lose a nonblocking assignment. Another version
+may print different numbers, and it may fix a limit or add one, so check a distribution by
+counting it, as Lab 03 does. Verilator's install guide warns that distribution
 packages "almost never have the most recent Verilator version" and recommends building from Git. If
 you use another version, run `make FULL=1` in `labs/common/selftest` first. It builds a small UVM
 testbench, runs every grader on it end to end, and fails if any of the nonblocking-assignment

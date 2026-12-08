@@ -11,8 +11,8 @@
 // Each run writes coverage.dat (uvm.mk builds with --coverage-user), and
 // `make cov` lists every bin with its count.
 //
-// Build with +define+CG_MEMBER to see the form of covergroup Verilator 5.050
-// left out (5.054 builds it): one whose coverpoints read a class member.
+// Build with +define+CG_MEMBER for the other form of covergroup in a class,
+// one whose coverpoints read a class member; its cp_op counts the same.
 
 package cov_pkg;
   import uvm_pkg::*;

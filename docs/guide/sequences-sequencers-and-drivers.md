@@ -172,10 +172,9 @@ driver's lines is left out):
 
 The directed sequence never calls `randomize()`. It sets `op`, `A` and `B` by hand between
 `start_item()` and `finish_item()`, which is the simplest way to send exactly the item you mean.
-On Verilator 5.050, `randomize() with { ... }` failed when its inline constraint ruled out the
-entry that a `dist` picked, and setting the fields by hand is also how the course avoided those
-failures. Verilator 5.054 doesn't fail there, and setting the fields by hand works on both (see
-[Constrained random on Verilator](constrained-random-on-verilator.md)).
+`randomize() with { ... }` also works when the item has a `dist` (see
+[Constrained random on Verilator](constrained-random-on-verilator.md)), but it leaves the fields
+you didn't name to the solver.
 
 A test starts sequences too. Lab 04's base test writes a register by starting a one-item sequence
 on the APB agent's sequencer:
@@ -247,10 +246,10 @@ doesn't depend on the order in which Verilator commits two nonblocking assignmen
    <details>
    <summary>Answer</summary>
 
-   No. `router_pkt` has a `dist` on `kind`, and on Verilator 5.050 an inline constraint that ruled
-   out the entry that the `dist` picked made the call fail. `len == n` rules out two of the three
-   kinds. Verilator 5.054 doesn't fail there, but a packet made by hand is the one you meant on
-   both. So `close_holes()` makes its fill packets by hand with `router_pkt::make()`, and it sends
+   It could: `len == n` is solved together with the `dist` on `kind`, so each call gives an
+   `n`-beat packet. But the solver still chooses the packet's data, and `make()` builds exactly
+   the packet the plan describes without it. So `close_holes()` makes its fill packets by hand
+   with `router_pkt::make()`, and it sends
    each one with Lab 04's `router_one_seq`, a sequence that only calls `start_item()` and
    `finish_item()`.
 

@@ -8,9 +8,13 @@
 //                   and constraint_mode()
 //   cr_enum_test    how often each value of a rand enum comes out, with and
 //                   without a constraint that names it
-//   cr_dist_test    a dist written with enum names and with numbers; a dist
-//                   together with another constraint on the same variable
+//   cr_dist_test    a dist written with enum names and with numbers; := and
+//                   :/ on a range; a dist together with another constraint
 //   cr_solve_test   solve...before
+//
+// Each line of counts ends with a verdict: ok if every count is within 4
+// standard deviations of what the standard leads you to expect, OFF if one
+// isn't. The guide page gives the expected counts.
 
 package cr_pkg;
   import uvm_pkg::*;
@@ -29,11 +33,39 @@ package cr_pkg;
   // What one operand of an ALU vector looks like, as a selector.
   typedef enum bit [1:0] {K_ZERO, K_ONES, K_SAME, K_ANY} kind_e;
 
-  // Pad a label to n characters. (On Verilator 5.050 a %-Ns in a format
-  // string upset the %02h after it, so this file pads by hand.)
+  // Pad a label to n characters.
   function automatic string pad(string s, int n);
     while (s.len() < n) s = {s, " "};
     return s;
+  endfunction
+
+  // ok if every count got[i] is within 4 standard deviations of n * p[i],
+  // OFF otherwise. A count of n draws that each land in a bin with
+  // probability p has a standard deviation of sqrt(n * p * (1 - p)).
+  function automatic string verdict(int unsigned got[$], real p[$], int unsigned n);
+    real want, tol, diff;
+    foreach (got[i]) begin
+      want = n * p[i];
+      tol  = 4.0 * $sqrt(want * (1.0 - p[i]));
+      diff = real'(got[i]) - want;
+      if (diff > tol || diff < -tol) return "OFF";
+    end
+    return "ok";
+  endfunction
+
+  // A fixed array of counts as a queue, for verdict().
+  typedef int unsigned counts_q[$];
+  function automatic counts_q q4(int unsigned h[4]);
+    foreach (h[i]) q4.push_back(h[i]);
+  endfunction
+  function automatic counts_q q6(int unsigned h[6]);
+    foreach (h[i]) q6.push_back(h[i]);
+  endfunction
+
+  // k equal shares.
+  function automatic void even(int k, ref real p[$]);
+    p.delete();
+    repeat (k) p.push_back(1.0 / k);
   endfunction
 
   // ── the classes ───────────────────────────────────────────────────────────
@@ -90,6 +122,18 @@ package cr_pkg;
   class kind_numbers;
     rand kind_e kind;
     constraint c_kind { kind dist {0 := 10, 1 := 20, 2 := 30, 3 := 40}; }
+  endclass
+
+  // The same two weights on two ranges, with := (each value in a range
+  // gets the weight) and with :/ (the range shares the weight).
+  class op_ranges_each;
+    rand alu_op_e op;
+    constraint c_op { op dist {[ADD:NAND] := 1, [SHL:SHR] := 1}; }
+  endclass
+
+  class op_ranges_share;
+    rand alu_op_e op;
+    constraint c_op { op dist {[ADD:NAND] :/ 1, [SHL:SHR] :/ 1}; }
   endclass
 
   // A vector whose operation has a dist with one entry per value, ADD five
@@ -218,11 +262,16 @@ package cr_pkg;
         for (int i = 0; i < K; i++) begin s = {s, $sformatf(" %4d", h[i])}; named += h[i]; end \
         if (n - f > named) s = {s, $sformatf("   and %0d values that aren't names", n - f - named)}; \
         if (f > 0) s = {s, $sformatf("   randomize() returned 0 %0d times", f)}; \
-        $display("%s", s); \
+        got.delete(); \
+        for (int i = 0; i < K; i++) got.push_back(h[i]); \
+        even(K, p); \
+        $display("%s   %s", s, verdict(got, p, n)); \
       end
 
     task body();
       int unsigned h[6];
+      int unsigned got[$];
+      real         p[$];
       `CR_HIST(free3, 3, "3 names in 2 bits, no constraint:")
       `CR_HIST(free4, 4, "4 names in 2 bits, no constraint:")
       `CR_HIST(free6, 6, "6 names in 3 bits, no constraint:")
@@ -233,13 +282,15 @@ package cr_pkg;
         op_inside b = new();
         h = '{default: 0};
         repeat (n) if (b.randomize() != 0) h[int'(b.op)]++;
-        $display("%s%s", pad("[ENUM] op inside {[ADD:SHR]}:", 40), ops(h));
+        even(6, p);
+        $display("%s%s   %s", pad("[ENUM] op inside {[ADD:SHR]}:", 40), ops(h), verdict(q6(h), p, n));
       end
       begin
         op_dist b = new();
         h = '{default: 0};
         repeat (n) if (b.randomize() != 0) h[int'(b.op)]++;
-        $display("%s%s", pad("[ENUM] op dist {[ADD:SHR] := 1}:", 40), ops(h));
+        even(6, p);
+        $display("%s%s   %s", pad("[ENUM] op dist {[ADD:SHR] := 1}:", 40), ops(h), verdict(q6(h), p, n));
       end
     endtask
   endclass
@@ -258,19 +309,28 @@ package cr_pkg;
       vec_dist_each  e = new();
       vec_dist_range r = new();
       vec_kind       k = new();
-      int unsigned   ha[4], hb[4], hk[4], he[6];
+      op_ranges_each  re = new();
+      op_ranges_share rs = new();
+      int unsigned   ha[4], hb[4], hk[4], he[6], hre[6], hrs[6];
       int unsigned   fail_e, fail_e_off, fail_r, fail_k, fail_k_off;
       int            ok;
       repeat (n) begin
         if (a.randomize() != 0) ha[int'(a.kind)]++;
         if (b.randomize() != 0) hb[int'(b.kind)]++;
         if (e.randomize() != 0) he[int'(e.op)]++;
+        if (re.randomize() != 0) hre[int'(re.op)]++;
+        if (rs.randomize() != 0) hrs[int'(rs.op)]++;
       end
-      $display("[DIST] weights 10/20/30/40 by name:    K_ZERO %4d  K_ONES %4d  K_SAME %4d  K_ANY %4d",
-               ha[0], ha[1], ha[2], ha[3]);
-      $display("[DIST] weights 10/20/30/40 by number:  K_ZERO %4d  K_ONES %4d  K_SAME %4d  K_ANY %4d",
-               hb[0], hb[1], hb[2], hb[3]);
-      $display("[DIST] op dist {0 := 5, 1 := 1, ...}: %s", ops(he));
+      $display("[DIST] weights 10/20/30/40 by name:    K_ZERO %4d  K_ONES %4d  K_SAME %4d  K_ANY %4d   %s",
+               ha[0], ha[1], ha[2], ha[3], verdict(q4(ha), '{0.1, 0.2, 0.3, 0.4}, n));
+      $display("[DIST] weights 10/20/30/40 by number:  K_ZERO %4d  K_ONES %4d  K_SAME %4d  K_ANY %4d   %s",
+               hb[0], hb[1], hb[2], hb[3], verdict(q4(hb), '{0.1, 0.2, 0.3, 0.4}, n));
+      $display("[DIST] op dist {[ADD:NAND] := 1, [SHL:SHR] := 1}: %s   %s", ops(hre),
+               verdict(q6(hre), '{1.0/6, 1.0/6, 1.0/6, 1.0/6, 1.0/6, 1.0/6}, n));
+      $display("[DIST] op dist {[ADD:NAND] :/ 1, [SHL:SHR] :/ 1}: %s   %s", ops(hrs),
+               verdict(q6(hrs), '{0.125, 0.125, 0.125, 0.125, 0.25, 0.25}, n));
+      $display("[DIST] op dist {0 := 5, 1 := 1, ...}: %s   %s", ops(he),
+               verdict(q6(he), '{0.5, 0.1, 0.1, 0.1, 0.1, 0.1}, n));
       // The dist on op, and an inline constraint on op.
       repeat (n) begin
         ok = e.randomize() with { op == SUB; };
@@ -300,8 +360,10 @@ package cr_pkg;
         if (ok == 0) fail_k_off++;
       end
       $display("[DIST] kind dist, then with { A < 8'h10; }:                   randomize() failed %0d times in %0d", fail_k, n);
-      $display("[DIST]   the calls that worked: K_ZERO %0d  K_ONES %0d  K_SAME %0d  K_ANY %0d",
-               hk[0], hk[1], hk[2], hk[3]);
+      // Against the weights of the three kinds that A < 8'h10 leaves,
+      // 10/30/40 shared out over 80.
+      $display("[DIST]   the calls that worked: K_ZERO %0d  K_ONES %0d  K_SAME %0d  K_ANY %0d   %s",
+               hk[0], hk[1], hk[2], hk[3], verdict(q4(hk), '{0.125, 0.0, 0.375, 0.5}, n - fail_k));
       $display("[DIST] the same with c_kind.constraint_mode(0):                randomize() failed %0d times in %0d", fail_k_off, n);
     endtask
   endclass
@@ -323,9 +385,15 @@ package cr_pkg;
         if (b.randomize() != 0) begin hb[int'(b.op)]++; sb += b.is_shift; end
         if (c.randomize() != 0) begin hc[int'(c.op)]++; sc += c.is_shift; end
       end
-      $display("[SOLVE] solve is_shift before op:  is_shift in %0d of %0d; %s", sa, n, ops(ha));
-      $display("[SOLVE] without solve...before:    is_shift in %0d of %0d; %s", sb, n, ops(hb));
-      $display("[SOLVE] is_shift dist {0:=1, 1:=1}: is_shift in %0d of %0d; %s", sc, n, ops(hc));
+      // is_shift half the time with solve...before or the dist, and then
+      // each operation evenly within its half; without either, all six
+      // operations evenly, so is_shift a third of the time.
+      $display("[SOLVE] solve is_shift before op:  is_shift in %0d of %0d %s; %s   op %s", sa, n,
+               verdict('{sa}, '{0.5}, n), ops(ha), verdict(q6(ha), '{0.125, 0.125, 0.125, 0.125, 0.25, 0.25}, n));
+      $display("[SOLVE] without solve...before:    is_shift in %0d of %0d %s; %s   op %s", sb, n,
+               verdict('{sb}, '{1.0/3}, n), ops(hb), verdict(q6(hb), '{1.0/6, 1.0/6, 1.0/6, 1.0/6, 1.0/6, 1.0/6}, n));
+      $display("[SOLVE] is_shift dist {0:=1, 1:=1}: is_shift in %0d of %0d %s; %s   op %s", sc, n,
+               verdict('{sc}, '{0.5}, n), ops(hc), verdict(q6(hc), '{0.125, 0.125, 0.125, 0.125, 0.25, 0.25}, n));
     endtask
   endclass
 endpackage

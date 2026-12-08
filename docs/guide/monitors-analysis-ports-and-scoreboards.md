@@ -198,10 +198,8 @@ anything should either copy the values it needs, as Lab 04's scoreboard does whe
 
 A coverage collector is the simplest kind of subscriber, because its `write` only samples a
 covergroup. The course's covergroups take their values as arguments, as in
-`covergroup cg with function sample(int op, bit eq)`. Verilator 5.050 left out a covergroup whose
-coverpoints read a member of the class, and printed only a warning. Verilator 5.054 builds that
-form without a warning, but we haven't checked what it counts, so the course still writes
-`with function sample`.
+`covergroup cg with function sample(int op, bit eq)`, so `write` passes the fields of the
+transaction it was handed straight to `sample()`, and the call shows exactly what is counted.
 [Functional coverage you can read](functional-coverage-you-can-read.md) has the example.
 
 What a collector subscribes to depends on what it covers. The example covers what went into the
@@ -267,7 +265,7 @@ level of its route's output when its header came in. Only the scoreboard works t
   test that nothing is left waiting for a match and that the match count isn't zero. Neither of
   its examples checks the match count, and the in-order one doesn't check for leftovers either.
 - [UVM Subscriber](https://www.chipverify.com/uvm/uvm-subscriber). Its covergroup reads a member of
-  the class, which Verilator 5.050 left out. Write yours `with function sample`, as the course
-  does.
+  the class, so `write` has to set the member before it calls `sample()`. The course writes
+  `with function sample` instead.
 
 Next: [The factory and config_db](../guide/the-factory-and-config-db.md).

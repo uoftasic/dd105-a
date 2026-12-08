@@ -124,15 +124,15 @@ make build
 make run UVM_TESTNAME=cr_item_test            # ends in BROKEN on purpose: one randomize() fails
 make run UVM_TESTNAME=cr_item_test SEED=2
 make run UVM_TESTNAME=cr_enum_test
-make run UVM_TESTNAME=cr_dist_test            # ok; on 5.050 it ended in BROKEN: the failures it counts
+make run UVM_TESTNAME=cr_dist_test
 make run UVM_TESTNAME=cr_solve_test
 make run UVM_TESTNAME=cr_item_test VERILATOR_SOLVER="z3 --in"    # make refuses: no z3
 ( cd build && VERILATOR_SOLVER="z3 --in" ./sim +UVM_TESTNAME=cr_item_test )   # UVM_FATAL [SOLVER]
 make clean
 ```
 
-The page also quotes Lab 03's `make traps` (in `labs/lab-03-constraints-and-coverage`), which
-printed the same lines as the lab's writeup.
+The page also quotes Lab 03's `make traps` (in `labs/lab-03-constraints-and-coverage`), with the
+same lines as the lab's writeup.
 
 ## functional-coverage-you-can-read
 
@@ -147,7 +147,9 @@ make cov                                      # 97.2% (43/47), and the 5 empty b
 rm -rf build/runs
 make run UVM_TESTNAME=cov_biased_test
 make cov                                      # x_op_eq 12 of 12
-make build VFLAGS=+define+CG_MEMBER BUILD_DIR=$PWD/build/member   # builds; 5.050 stopped with COVERIGN
+make build VFLAGS=+define+CG_MEMBER BUILD_DIR=$PWD/build/member   # cp_op as a member coverpoint
+make run UVM_TESTNAME=cov_plain_test VFLAGS=+define+CG_MEMBER BUILD_DIR=$PWD/build/member
+make cov BUILD_DIR=$PWD/build/member          # cp_op counts the same as the plain build's
 make clean
 ```
 

@@ -275,11 +275,9 @@ What does the same job cost when it's built the UVM way?
    The ALU is combinational, so the cocotb test sets the inputs and waits 1 ns. A UVM driver and
    monitor work in clock cycles instead, so the interface adds a clock and a `valid` signal, and
    neither of them goes to the ALU. The driver writes through the interface's clocking block, which
-   is how this course drives every design. Two comments in `alu_item` explain why its constraints
-   are written the way they are. On Verilator 5.050, an enum that no constraint names could come
-   out skewed, and a `dist` on a variable that another constraint also names could make
-   `randomize()` fail. Neither happens on 5.054, and the constraints as written work on both.
-   The tests extend `dd105_base_test`, which turns any `UVM_ERROR` into a nonzero exit status,
+   is how this course drives every design. Two comments in `alu_item` explain its constraints:
+   `c_op` gives each operation a sixth of the vectors, and `c_same` makes one vector in eight have
+   equal operands. The tests extend `dd105_base_test`, which turns any `UVM_ERROR` into a nonzero exit status,
    because on this simulator a UVM run that reports errors otherwise still exits with status 0.
 
 3. When the build has finished, run the random test, which sends 2000 random vectors:

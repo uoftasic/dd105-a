@@ -11,8 +11,7 @@
 #   make clean
 #
 #   make build VFLAGS=+define+CG_MEMBER BUILD_DIR=$PWD/build/member
-#                                            the covergroup that reads a class member;
-#                                            5.050 stops in seconds with COVERIGN; 5.054 builds it
+#                                            the covergroup that reads a class member
 #
 # ../README.md lists the commands and the output the guide page quotes.
 
