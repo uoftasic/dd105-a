@@ -200,9 +200,9 @@ package router_tests_pkg;
     // exactly 8 fill it to level 8, and then two packets follow:
     //
     //   1. a random packet for DST 0: decided at level 8, so admitted
-    //      (out0_x_at_8, B08's bin), which takes the level to 9 to 16;
+    //      (<out0,at_8>, B08's bin), which takes the level to 9 to 16;
     //   2. a random packet for DST 1, a disabled route whose PORT is 0:
-    //      NOROUTE with the level above 8 (noroute_x_at_9 or noroute_x_high,
+    //      NOROUTE with the level above 8 (<noroute,at_9> or <noroute,high>,
     //      B07's bin). c_dst would keep it off a disabled route, so it is
     //      switched off for this one packet.
     //

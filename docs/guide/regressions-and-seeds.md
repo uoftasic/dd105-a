@@ -60,8 +60,7 @@ threads, although B's code is the same and B draws a nanosecond after A has fini
 `new()` changed nothing. (The SystemVerilog standard says otherwise on two points. Under the
 standard each thread has its own generator, so B's values shouldn't have moved when A started a
 sequence, and `new()` seeds the new object's generator from its thread's, so A's should have. The
-table shows what Verilator 5.054 does, and that is the simulator your runs use. Verilator 5.050
-changed B's values in every row except `+EXTRA_NEW`.)
+table shows what Verilator 5.054 does, and that is the simulator your runs use.)
 
 On this simulator, then, one more random call changes the random choices made after it in its own
 thread, and one more sequence started anywhere in a test can change them in other threads as
@@ -145,7 +144,7 @@ regression of eleven tests on ten seeds printed
 
 ```text
   110 ok  (110 runs)
- verilator_coverage: covergroup : 81.7% (49/60)
+ verilator_coverage: covergroup :  64.3% (49/60)
 ```
 
 and listed eleven coverage bins that no run hit. Four of them are situations that a correct router

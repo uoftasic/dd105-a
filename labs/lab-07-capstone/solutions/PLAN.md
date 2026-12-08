@@ -96,7 +96,7 @@ The `I`, `O` and `A` ids are the specification's own; the others are this plan's
 ## Sign-off criteria
 
 - `make regress` prints `130 ok  (130 runs)`: all 13 tests pass on seeds 1 to 10.
-- The same run prints `covergroup : 88.3% (53/60)`, and the seven bins it never hits are the
+- The same run prints `covergroup :  97.7% (53/60)`, and the seven bins it never hits are the
   seven of `x_fate_level` that the specification rules out.
 - `make check-all` prints `15 of 15 caught.` with the golden router `ok`, on seeds 1 to 5.
 - Every row above is `done`, or its gap is written down under Open items.

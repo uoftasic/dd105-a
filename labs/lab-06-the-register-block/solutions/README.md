@@ -50,15 +50,15 @@ Measured in the course image with 2 CPUs and 3 GB, `router_test` unless a row sa
 
 | Run | Result |
 |---|---|
-| `make run` | `ok: 0 UVM_ERROR, 0 UVM_FATAL   4.73 s`; `[SB] 1133 packets in: 282 to output 0, 226 to output 1, 195 NOROUTE, 430 FULL`; `[SB] registers: 870 reads, 64 of STATUS checked; 492 transfers to bad addresses; irq checked in 14840 cycles, wrong in 0` |
+| `make run` | `ok: 0 UVM_ERROR, 0 UVM_FATAL   5.32 s`; `[SB] 1133 packets in: 282 to output 0, 226 to output 1, 195 NOROUTE, 430 FULL`; `[SB] registers: 870 reads, 64 of STATUS checked; 492 transfers to bad addresses; irq checked in 14840 cycles, wrong in 0` |
 | `make check-all`, seeds 1 to 5 | golden `ok` and `5 of 5 caught.` on every seed, with the same counts: B01 3, B02 1, B03 4, B04 50, B14 2 `UVM_ERROR`s |
 | `make check`, and `make check BUG=` B02, B03, B04, B14 | `VERDICT: PASS` each |
 | `make seeds SEEDS="1 2 3 4 5"` | `5 ok  (5 runs)` |
 | `make seeds` (seeds 1 to 10) | `10 ok  (10 runs)`, 4.5 to 4.8 s a run |
 | `make seeds UVM_TESTNAME=router_lab06_test SEEDS="1 2 3 4 5"` | `5 ok  (5 runs)` |
-| `make regress SEEDS="1 2 3 4 5"` (all ten tests) | `50 ok  (50 runs)`, `covergroup : 87.5% (49/56)` |
+| `make regress SEEDS="1 2 3 4 5"` (all ten tests) | `50 ok  (50 runs)`, `covergroup :  96.5% (49/56)` |
 | `make lint` | 0 warnings, on the starter and on the solution |
-| `make run UVM_TESTNAME=router_backdoor_test` | `ok: 0 UVM_ERROR, 0 UVM_FATAL   0.09 s`; every poke of `CTRL`, `INT_EN` and `DROP_CNT` still reads back through `peek` two rising edges later |
+| `make run UVM_TESTNAME=router_backdoor_test` | `ok: 0 UVM_ERROR, 0 UVM_FATAL   0.10 s`; every poke of `CTRL`, `INT_EN` and `DROP_CNT` still reads back through `peek` two rising edges later |
 | the same with `+BACKDOOR_READBACK` | `FAIL: 1 UVM_ERROR`: `[DROP_CNT] read 00000505, expected 00000001 (FULL_CNT 0, NOROUTE_CNT 1)` |
 
 The seven bins the regression leaves empty are the seven of `x_fate_level` that the specification

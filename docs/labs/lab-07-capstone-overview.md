@@ -106,7 +106,7 @@ sequences and the report.
    grep -o '\[SB\] [0-9a-z].*' build/runs/router_test-s1/run.log
    ```
 
-   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   7.38 s` from `make run`, and from `grep`:
+   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   7.94 s` from `make run`, and from `grep`:
 
    ```text
    [SB] 1733 packets in: 479 to output 0, 381 to output 1, 260 NOROUTE, 613 FULL; the highest level a header saw was 16
@@ -211,24 +211,24 @@ Does a regression that passes on every seed tell you the environment is finished
    It took us 3 min 57 s. You should see `110 ok  (110 runs)` and then the coverage of those runs:
 
    ```text
-    verilator_coverage: covergroup : 81.7% (49/60)
+    verilator_coverage: covergroup :  64.3% (49/60)
    ```
 
    with, at the end of the bin list:
 
    ```text
     11 bins never hit:
-       __vlAnonCG_cg_corner.cp_corner.reset_with_beats
-       __vlAnonCG_cg_corner.cp_corner.reset_mid_packet
-       __vlAnonCG_cg_corner.cp_corner.noroute_saturated
-       __vlAnonCG_cg_corner.cp_corner.full_saturated
-       __vlAnonCG_cg_pkt.x_fate_level.full_x_at_8
-       __vlAnonCG_cg_pkt.x_fate_level.full_x_empty
-       __vlAnonCG_cg_pkt.x_fate_level.full_x_low
-       __vlAnonCG_cg_pkt.x_fate_level.out0_x_at_9
-       __vlAnonCG_cg_pkt.x_fate_level.out0_x_high
-       __vlAnonCG_cg_pkt.x_fate_level.out1_x_at_9
-       __vlAnonCG_cg_pkt.x_fate_level.out1_x_high
+       router_env_pkg::router_corner_coverage::cg_corner.cp_corner.reset_with_beats
+       router_env_pkg::router_corner_coverage::cg_corner.cp_corner.reset_mid_packet
+       router_env_pkg::router_corner_coverage::cg_corner.cp_corner.noroute_saturated
+       router_env_pkg::router_corner_coverage::cg_corner.cp_corner.full_saturated
+       router_env_pkg::router_coverage::cg_pkt.x_fate_level.<full,at_8>
+       router_env_pkg::router_coverage::cg_pkt.x_fate_level.<full,empty>
+       router_env_pkg::router_coverage::cg_pkt.x_fate_level.<full,low>
+       router_env_pkg::router_coverage::cg_pkt.x_fate_level.<out0,at_9>
+       router_env_pkg::router_coverage::cg_pkt.x_fate_level.<out0,high>
+       router_env_pkg::router_coverage::cg_pkt.x_fate_level.<out1,at_9>
+       router_env_pkg::router_coverage::cg_pkt.x_fate_level.<out1,high>
    ```
 
 3. `cg_corner` has a bin for each of the four corners in `corner_e`, near the top of
@@ -266,7 +266,7 @@ Does a regression that passes on every seed tell you the environment is finished
 
    git asks for your username and, as the password, the token.
 
-Check: `110 ok  (110 runs)` and `81.7% (49/60)`, and your plan on GitHub with its sign-off
+Check: `110 ok  (110 runs)` and `64.3% (49/60)`, and your plan on GitHub with its sign-off
 criteria written.
 
 ## Part 4: Mystery hunts
@@ -286,7 +286,7 @@ Can you tell which rule a design breaks from your environment's log alone?
    our deals, the hunt printed:
 
    ```text
-     caught  the mystery bug                          1 UVM_ERROR                     7.4s
+     caught  the mystery bug                          1 UVM_ERROR                     8.1s
            UVM_ERROR [IRQ] irq is 1 from cycle 5909, but STATUS = 001 and INT_EN = 000 make it 0
    ```
 
@@ -325,8 +325,8 @@ Can you tell which rule a design breaks from your environment's log alone?
    For the hunt above you should see:
 
    ```text
-         ok  1. the golden design  must PASS          0 UVM_ERROR, 0 UVM_FATAL        7.4s
-     caught  2. the mystery bug    must FAIL          1 UVM_ERROR                     7.3s
+         ok  1. the golden design  must PASS          0 UVM_ERROR, 0 UVM_FATAL        7.9s
+     caught  2. the mystery bug    must FAIL          1 UVM_ERROR                     7.9s
    ```
 
    then the same error, and:
@@ -343,7 +343,7 @@ Can you tell which rule a design breaks from your environment's log alone?
 4. Deal again, until the table has three rows. If a hunt prints this instead:
 
    ```text
-      quiet  the mystery bug                          0 UVM_ERROR, 0 UVM_FATAL        7.4s
+      quiet  the mystery bug                          0 UVM_ERROR, 0 UVM_FATAL        8.0s
    ------------------------------------------------------------------------
     Nothing your test drives tells this design from a correct one. The
     bug is in there; your stimulus or your checks have not reached it.
@@ -444,7 +444,7 @@ busy?
    ```
 
    and the run ends with `[SB] resets: 4 after the one at time 0, 11 expected beats lost; corners
-   hit: reset_with_beats=3 reset_mid_packet=1 ...` and `DD105: TEST PASSED`, in 0.35 s. If your
+   hit: reset_with_beats=3 reset_mid_packet=1 ...` and `DD105: TEST PASSED`, in 0.38 s. If your
    log has no `[APB] ... abandoned` line, your reset fell between two transfers, and nothing in
    your test has made rule A4 happen yet. In our sequence a read and a write together take 7
    cycles, idle cycles included. After `cycles(8)`, `reset(1)` raised `rst_soon` as the second
@@ -476,7 +476,7 @@ Does each drop counter stop at 255, and how will you know that the regression go
    ```
 
    With the reference solution you should see `noroute_saturated=5 full_saturated=5` in the
-   `[SB] resets` line, and `DD105: TEST PASSED`, in 0.45 s.
+   `[SB] resets` line, and `DD105: TEST PASSED`, in 0.51 s.
 
 3. Will closing these two bins catch a bug that your environment misses now? Write down your
    answer. Then run the regression again, keeping its output:
@@ -489,7 +489,7 @@ Does each drop counter stop at 255, and how will you know that the regression go
    It took us 4 min 12 s. You should see `130 ok  (130 runs)` and:
 
    ```text
-    verilator_coverage: covergroup : 88.3% (53/60)
+    verilator_coverage: covergroup :  97.7% (53/60)
    ```
 
    with only the seven bins of `x_fate_level` never hit.
@@ -508,7 +508,7 @@ Does each drop counter stop at 255, and how will you know that the regression go
 
 4. Update the Status column of your plan, then commit and push it.
 
-Check: `130 ok  (130 runs)` and `88.3% (53/60)`.
+Check: `130 ok  (130 runs)` and `97.7% (53/60)`.
 
 ## Part 7: Sign-off
 
@@ -530,23 +530,23 @@ add?
    Each took us about 74 s. With the reference solution, seed 1 printed:
 
    ```text
-         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        7.6s
+         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        8.6s
    ------------------------------------------------------------------------
-     caught  tier 6  B15_output_valid_survives_reset  50 UVM_ERROR, 45 assertions     6.6s
-     caught  tier 1  B01_status_write_clears_all      3 UVM_ERROR                     7.6s
-     caught  tier 1  B02_irq_ignores_int_en           6 UVM_ERROR                     7.6s
-     caught  tier 1  B03_route3_readback_swapped      5 UVM_ERROR                     7.7s
-     caught  tier 1  B04_misaligned_address_accepted  50 UVM_ERROR                    1.3s
-     caught  tier 2  B05_dst_field_off_by_one         50 UVM_ERROR                    1.7s
-     caught  tier 2  B06_disabled_route_forwards      50 UVM_ERROR                    1.8s
-     caught  tier 2  B07_full_counted_on_disabled_route 6 UVM_ERROR                     7.6s
-     caught  tier 3  B08_admission_off_by_one         50 UVM_ERROR                    1.8s
-     caught  tier 3  B09_write_pointer_power_of_two   50 UVM_ERROR                    1.7s
-     caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR, 256 assertions    1.8s
-     caught  tier 4  B11_cut_packet_has_no_last       48 UVM_ERROR, 45 assertions     7.6s
-     caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR, 3 assertions      1.6s
-     caught  tier 5  B13_admission_checks_other_output 50 UVM_ERROR, 1 assertion       1.7s
-     caught  tier 6  B14_enable_resets_to_one         4 UVM_ERROR, 23 assertions      7.6s
+     caught  tier 6  B15_output_valid_survives_reset  50 UVM_ERROR, 45 assertions     7.5s
+     caught  tier 1  B01_status_write_clears_all      3 UVM_ERROR                     8.6s
+     caught  tier 1  B02_irq_ignores_int_en           6 UVM_ERROR                     8.6s
+     caught  tier 1  B03_route3_readback_swapped      5 UVM_ERROR                     8.6s
+     caught  tier 1  B04_misaligned_address_accepted  50 UVM_ERROR                    1.5s
+     caught  tier 2  B05_dst_field_off_by_one         50 UVM_ERROR                    1.9s
+     caught  tier 2  B06_disabled_route_forwards      50 UVM_ERROR                    2.1s
+     caught  tier 2  B07_full_counted_on_disabled_route 6 UVM_ERROR                     8.6s
+     caught  tier 3  B08_admission_off_by_one         50 UVM_ERROR                    2.1s
+     caught  tier 3  B09_write_pointer_power_of_two   50 UVM_ERROR                    2.0s
+     caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR, 256 assertions    2.2s
+     caught  tier 4  B11_cut_packet_has_no_last       48 UVM_ERROR, 45 assertions     8.7s
+     caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR, 3 assertions      1.8s
+     caught  tier 5  B13_admission_checks_other_output 50 UVM_ERROR, 1 assertion       2.0s
+     caught  tier 6  B14_enable_resets_to_one         4 UVM_ERROR, 23 assertions      8.6s
    ------------------------------------------------------------------------
     15 of 15 caught.
    ```
@@ -563,7 +563,7 @@ add?
    It missed B15. We ran `make check-all` on the package before Parts 5 and 6, and it printed:
 
    ```text
-     MISSED  tier 6  B15_output_valid_survives_reset  0 UVM_ERROR, 0 UVM_FATAL        7.4s
+     MISSED  tier 6  B15_output_valid_survives_reset  0 UVM_ERROR, 0 UVM_FATAL        7.9s
    ```
 
    and, after the other fourteen rows,

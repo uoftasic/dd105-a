@@ -52,9 +52,9 @@ them, and anything coverage doesn't show (rules with "no bin" in the plan)._
 paste the covergroup line here
 ```
 
-Coverage numbers from Verilator 5.050 don't follow the standard's formula (type-level
-`get_coverage()` returns 0, `ignore_bins` stay in the denominator, `option.weight` is ignored),
-so this report counts bins from `coverage.dat`, whose per-bin counts are right.
+The covergroup line's percentage is the standard's average of the coverpoints and crosses, and
+it includes bins that no test can hit, so this report counts bins from `coverage.dat` and says
+which empty bins are unreachable and why.
 
 ## 6. Bugs
 

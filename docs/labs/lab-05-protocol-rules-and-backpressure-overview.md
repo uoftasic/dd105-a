@@ -66,7 +66,7 @@ the cycle where the router went wrong?
    make run
    ```
 
-   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   1.72 s`, and above it:
+   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   1.94 s`, and above it:
 
    ```text
    UVM_INFO labs/lab-05-protocol-rules-and-backpressure/tb/router_env_pkg.sv(257) @ 61465000: uvm_test_top.env.sb [SB] 805 packets in: 144 to output 0, 190 to output 1, 194 NOROUTE, 277 FULL; the highest level a header saw was 16
@@ -91,11 +91,11 @@ the cycle where the router went wrong?
    You should see:
 
    ```text
-            0  __vlAnonCG_cg_pkt.cp_len.oversize
-          257  __vlAnonCG_cg_wait.cp_wait.none
-            2  __vlAnonCG_cg_wait.cp_wait.short_wait
-           18  __vlAnonCG_cg_wait.cp_wait.long_wait
-           57  __vlAnonCG_cg_wait.cp_wait.stalled
+            0  router_env_pkg::router_coverage::cg_pkt.cp_len.oversize
+          257  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.none
+            2  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.short_wait
+           18  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.long_wait
+           57  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.stalled
    ```
 
    Lab 04's sink flips a coin every cycle. At 100% a beat never waits, and at 5% a beat waits
@@ -110,10 +110,10 @@ the cycle where the router went wrong?
    You should see:
 
    ```text
-         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        1.7s
+         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        2.0s
    ------------------------------------------------------------------------
-     MISSED  tier 4  B11_cut_packet_has_no_last       0 UVM_ERROR, 0 UVM_FATAL        1.7s
-     caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR                    0.5s
+     MISSED  tier 4  B11_cut_packet_has_no_last       0 UVM_ERROR, 0 UVM_FATAL        2.0s
+     caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR                    0.6s
      caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR                    0.1s
    ------------------------------------------------------------------------
     2 of 3 caught.
@@ -138,14 +138,14 @@ the cycle where the router went wrong?
    You should see, from the first:
 
    ```text
-    caught: 50 UVM_ERROR   0.54 s   log: build/runs/router_test-s1-B10/run.log
+    caught: 50 UVM_ERROR   0.63 s   log: build/runs/router_test-s1-B10/run.log
       UVM_ERROR [OUT] output 0: got 04 in cycle 56, expected 03
    ```
 
    and from the second:
 
    ```text
-    caught: 50 UVM_ERROR   0.08 s   log: build/runs/router_test-s1-B12/run.log
+    caught: 50 UVM_ERROR   0.09 s   log: build/runs/router_test-s1-B12/run.log
       UVM_ERROR [OUT] output 1: got 80 in cycle 24, and no beat was expected
    ```
 
@@ -235,7 +235,7 @@ Which rule did B10 break, and in which cycle?
    %Error: labs/lab-05-protocol-rules-and-backpressure/tb/router_sva.sv:50: Verilog $stop
    Aborting...
    ------------------------------------------------------------------------
-    caught: 1 assertion   0.07 s   log: build/runs/router_test-s1-B10/run.log
+    caught: 1 assertion   0.08 s   log: build/runs/router_test-s1-B10/run.log
       router_sva.sv:50: Assertion failed in router_tb_top.dut.u_sva.u_out0.a_O2: O2: out_data or out_last changed wh
    ------------------------------------------------------------------------
    ```
@@ -305,7 +305,7 @@ Which rule did B10 break, and in which cycle?
    missed:
 
    ```text
-     MISSED  tier 4  B11_cut_packet_has_no_last       0 UVM_ERROR, 0 UVM_FATAL        1.7s
+     MISSED  tier 4  B11_cut_packet_has_no_last       0 UVM_ERROR, 0 UVM_FATAL        1.9s
      caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR, 244 assertions    0.6s
      caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR, 1 assertion       0.1s
    ------------------------------------------------------------------------
@@ -383,10 +383,10 @@ cycle?
    ```
 
    ```text
-          803  __vlAnonCG_cg_wait.cp_wait.none
-            0  __vlAnonCG_cg_wait.cp_wait.short_wait
-            0  __vlAnonCG_cg_wait.cp_wait.long_wait
-            1  __vlAnonCG_cg_wait.cp_wait.stalled
+          803  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.none
+            0  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.short_wait
+            0  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.long_wait
+            1  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.stalled
    ```
 
    The `[SB]` line is the one `router_rand_test` printed in Lab 04, Part 2, and 803 of the 804
@@ -432,10 +432,10 @@ cycle?
    ```
 
    ```text
-          129  __vlAnonCG_cg_wait.cp_wait.none
-          305  __vlAnonCG_cg_wait.cp_wait.short_wait
-          283  __vlAnonCG_cg_wait.cp_wait.long_wait
-            1  __vlAnonCG_cg_wait.cp_wait.stalled
+          129  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.none
+          305  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.short_wait
+          283  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.long_wait
+            1  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.stalled
    ```
 
    Lab 04's sinks put 2 packets in `short_wait` in the whole of `router_test`, and your driver puts
@@ -582,9 +582,9 @@ place?
    You should see `3 of 3 caught.` Ours:
 
    ```text
-         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        2.8s
+         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        3.1s
    ------------------------------------------------------------------------
-     caught  tier 4  B11_cut_packet_has_no_last       33 UVM_ERROR, 26 assertions     2.8s
+     caught  tier 4  B11_cut_packet_has_no_last       33 UVM_ERROR, 26 assertions     3.1s
      caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR, 244 assertions    0.6s
      caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR, 1 assertion       0.1s
    ------------------------------------------------------------------------

@@ -52,7 +52,7 @@ Measured in the course image with 2 CPUs and 3 GB, `router_test` unless a row sa
 | `make seeds SEEDS="1 2 3 4 5"`, then seeds 6 to 10 | `5 ok  (5 runs)` each; 2.8 to 2.9 s a run on seeds 1 to 5 |
 | `make seeds UVM_TESTNAME=router_lab05_test`, seeds 1 to 10 | `10 ok  (10 runs)` |
 | `make seeds UVM_TESTNAME=router_sink_test SEEDS="1 2 3 4 5"` | `5 ok  (5 runs)` |
-| `make regress SEEDS="1 2 3 4 5"` (all eight tests) | `40 ok  (40 runs)` in 68 s, `covergroup : 87.5% (49/56)` |
+| `make regress SEEDS="1 2 3 4 5"` (all eight tests) | `40 ok  (40 runs)` in 68 s, `covergroup :  96.5% (49/56)` |
 | `make lint` | 0 warnings, on the starter and on the solution |
 
 | Seed | B11 | B10 | B12 |
@@ -64,8 +64,8 @@ Measured in the course image with 2 CPUs and 3 GB, `router_test` unless a row sa
 | 5 | 29, 23 | 50, 178 | 50, 3 |
 
 The seven bins the regression leaves empty are the seven of `x_fate_level` that the specification
-rules out (`full_x_empty`, `full_x_low`, `full_x_at_8`, `out0_x_at_9`, `out0_x_high`,
-`out1_x_at_9`, `out1_x_high`), as in Lab 04. `cg_pkt` has 42 bins now (`cp_len.oversize` is new)
+rules out (`<full,empty>`, `<full,low>`, `<full,at_8>`, `<out0,at_9>`, `<out0,high>`,
+`<out1,at_9>`, `<out1,high>`), as in Lab 04. `cg_pkt` has 42 bins now (`cp_len.oversize` is new)
 and `cg_wait` 14.
 
 Against the whole catalogue (`make check-all BUG_LIST="B01 B02 ... B15"`, seed 1), with the golden

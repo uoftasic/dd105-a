@@ -67,7 +67,7 @@ What does your Lab 05 testbench check about the registers?
    grep -o '\[SB\] [0-9a-z].*' build/runs/router_test-s1/run.log
    ```
 
-   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   3.44 s` from `make run`, and from `grep`:
+   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   3.72 s` from `make run`, and from `grep`:
 
    ```text
    [SB] 1123 packets in: 287 to output 0, 355 to output 1, 192 NOROUTE, 289 FULL; the highest level a header saw was 16
@@ -110,13 +110,13 @@ What does your Lab 05 testbench check about the registers?
    You should see:
 
    ```text
-         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        3.6s
+         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        3.7s
    ------------------------------------------------------------------------
-     MISSED  tier 1  B01_status_write_clears_all      0 UVM_ERROR, 0 UVM_FATAL        3.6s
-     MISSED  tier 1  B02_irq_ignores_int_en           0 UVM_ERROR, 0 UVM_FATAL        3.6s
-     MISSED  tier 1  B03_route3_readback_swapped      0 UVM_ERROR, 0 UVM_FATAL        3.6s
-     MISSED  tier 1  B04_misaligned_address_accepted  0 UVM_ERROR, 0 UVM_FATAL        3.6s
-     MISSED  tier 6  B14_enable_resets_to_one         0 UVM_ERROR, 0 UVM_FATAL        3.6s
+     MISSED  tier 1  B01_status_write_clears_all      0 UVM_ERROR, 0 UVM_FATAL        3.7s
+     MISSED  tier 1  B02_irq_ignores_int_en           0 UVM_ERROR, 0 UVM_FATAL        3.7s
+     MISSED  tier 1  B03_route3_readback_swapped      0 UVM_ERROR, 0 UVM_FATAL        3.7s
+     MISSED  tier 1  B04_misaligned_address_accepted  0 UVM_ERROR, 0 UVM_FATAL        3.8s
+     MISSED  tier 6  B14_enable_resets_to_one         0 UVM_ERROR, 0 UVM_FATAL        3.7s
    ------------------------------------------------------------------------
     0 of 5 caught.
    ```
@@ -200,7 +200,7 @@ What does UVM need to know about each register, and what does the reset sequence
 6. Run `make check-all`. B14's row becomes
 
    ```text
-     caught  tier 6  B14_enable_resets_to_one         1 UVM_ERROR                     3.4s
+     caught  tier 6  B14_enable_resets_to_one         1 UVM_ERROR                     3.8s
    ```
 
    and the other four stay `MISSED`, for `1 of 5 caught.` That error comes from the register
@@ -255,7 +255,7 @@ sequence test?
    grep '^UVM_ERROR' build/runs/router_test-s1/run.log | grep -o '\[[A-Za-z_]*\] .*'
    ```
 
-   You should see `FAIL: 5 UVM_ERROR   4.33 s` from `make run`, and from `grep`:
+   You should see `FAIL: 5 UVM_ERROR   4.74 s` from `make run`, and from `grep`:
 
    ```text
    [RegModel] Register "regs.CTRL" value read from DUT (0x0000000000000001) does not match mirrored value (0x0000000000000000) (valid bit mask = 0x0000000000000001)
@@ -294,7 +294,7 @@ sequence test?
    grep -o 'Verifying bits in register [^ ]*' build/runs/router_test-s1/run.log
    ```
 
-   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   4.45 s`, and ten lines, from
+   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   4.91 s`, and ten lines, from
    `Verifying bits in register regs.ID` to `Verifying bits in register regs.ROUTE3`. The list
    includes `STATUS`, although every field of `STATUS` is volatile and the bit bash skips the bits
    of volatile fields. What does it test in `STATUS`?
@@ -501,13 +501,13 @@ Does `irq` follow `STATUS` and `INT_EN` in every cycle?
 4. Build (107 s for us) and run `make check-all`. You should see:
 
    ```text
-         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        4.8s
+         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        5.4s
    ------------------------------------------------------------------------
-     caught  tier 1  B01_status_write_clears_all      3 UVM_ERROR                     4.8s
-     caught  tier 1  B02_irq_ignores_int_en           1 UVM_ERROR                     4.7s
-     caught  tier 1  B03_route3_readback_swapped      4 UVM_ERROR                     4.7s
-     caught  tier 1  B04_misaligned_address_accepted  50 UVM_ERROR                    1.4s
-     caught  tier 6  B14_enable_resets_to_one         2 UVM_ERROR                     4.7s
+     caught  tier 1  B01_status_write_clears_all      3 UVM_ERROR                     5.3s
+     caught  tier 1  B02_irq_ignores_int_en           1 UVM_ERROR                     5.4s
+     caught  tier 1  B03_route3_readback_swapped      4 UVM_ERROR                     5.4s
+     caught  tier 1  B04_misaligned_address_accepted  50 UVM_ERROR                    1.5s
+     caught  tier 6  B14_enable_resets_to_one         2 UVM_ERROR                     5.4s
    ------------------------------------------------------------------------
     5 of 5 caught.
     Every bug in the list, each one caught by a check that fired.
@@ -575,7 +575,7 @@ What do peek and poke do on this router?
    sed -n 's/.*@ \([0-9]*\): .*\[BACKDOOR\] /\1 ps  /p' build/runs/router_backdoor_test-s1/run.log
    ```
 
-   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   0.09 s` and:
+   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   0.10 s` and:
 
    ```text
    65000 ps  peek CTRL as the write of 1 returns:   1     (UVM_IS_OK)
@@ -687,8 +687,8 @@ make check-all BUG_LIST="B01 B02 B03 B04 B05 B06 B07 B08 B09 B10 B11 B12 B13 B14
 The reference solution catches 14 of the 15, and its output ends with:
 
 ```text
-  caught  tier 6  B14_enable_resets_to_one         2 UVM_ERROR                     4.8s
-  MISSED  tier 6  B15_output_valid_survives_reset  0 UVM_ERROR, 0 UVM_FATAL        4.9s
+  caught  tier 6  B14_enable_resets_to_one         2 UVM_ERROR                     5.3s
+  MISSED  tier 6  B15_output_valid_survives_reset  0 UVM_ERROR, 0 UVM_FATAL        5.4s
 ------------------------------------------------------------------------
  14 of 15 caught.
 ```

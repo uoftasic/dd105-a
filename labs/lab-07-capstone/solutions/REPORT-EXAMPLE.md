@@ -60,11 +60,11 @@ also with an empty one, took 130 s.
 ## 5. Coverage
 
 ```text
- verilator_coverage: covergroup : 88.3% (53/60)
+ verilator_coverage: covergroup :  97.7% (53/60)
 ```
 
-The seven bins never hit are `full_x_at_8`, `full_x_empty`, `full_x_low`, `out0_x_at_9`,
-`out0_x_high`, `out1_x_at_9` and `out1_x_high` in `cg_pkt.x_fate_level`. The specification rules
+The seven bins never hit are `<full,at_8>`, `<full,empty>`, `<full,low>`, `<out0,at_9>`,
+`<out0,high>`, `<out1,at_9>` and `<out1,high>` in `cg_pkt.x_fate_level`. The specification rules
 all seven out: a packet is FULL only at a level of 9 or more, and written to an output only at 8
 or less.
 
@@ -73,9 +73,9 @@ were the bins of `cg_corner`: `noroute_saturated` and `full_saturated`, now hit 
 `router_saturate_vseq` (5 times each on seed 1), and `reset_with_beats` and `reset_mid_packet`,
 now hit by `router_reset_vseq` (3 times and once in `router_reset_test` on seed 1).
 
-Coverage numbers from Verilator 5.050 don't follow the standard's formula (type-level
-`get_coverage()` returns 0, `ignore_bins` stay in the denominator, `option.weight` is ignored),
-so this report counts bins from `coverage.dat`, whose per-bin counts are right.
+The covergroup line's percentage is the standard's average of the coverpoints and crosses, and
+it includes bins that no test can hit, so this report counts bins from `coverage.dat` and says
+which empty bins are unreachable and why.
 
 ## 6. Bugs
 
@@ -93,23 +93,23 @@ so this report counts bins from `coverage.dat`, whose per-bin counts are right.
 Seed 1:
 
 ```text
-      ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        7.8s
+      ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        8.6s
 ------------------------------------------------------------------------
-  caught  tier 6  B15_output_valid_survives_reset  50 UVM_ERROR, 45 assertions     6.8s
-  caught  tier 1  B01_status_write_clears_all      3 UVM_ERROR                     7.8s
-  caught  tier 1  B02_irq_ignores_int_en           6 UVM_ERROR                     7.8s
-  caught  tier 1  B03_route3_readback_swapped      5 UVM_ERROR                     7.8s
-  caught  tier 1  B04_misaligned_address_accepted  50 UVM_ERROR                    1.3s
-  caught  tier 2  B05_dst_field_off_by_one         50 UVM_ERROR                    1.7s
-  caught  tier 2  B06_disabled_route_forwards      50 UVM_ERROR                    1.9s
-  caught  tier 2  B07_full_counted_on_disabled_route 6 UVM_ERROR                     7.9s
-  caught  tier 3  B08_admission_off_by_one         50 UVM_ERROR                    1.9s
-  caught  tier 3  B09_write_pointer_power_of_two   50 UVM_ERROR                    1.7s
-  caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR, 256 assertions    1.9s
-  caught  tier 4  B11_cut_packet_has_no_last       48 UVM_ERROR, 45 assertions     7.8s
-  caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR, 3 assertions      1.6s
-  caught  tier 5  B13_admission_checks_other_output 50 UVM_ERROR, 1 assertion       1.8s
-  caught  tier 6  B14_enable_resets_to_one         4 UVM_ERROR, 23 assertions      7.8s
+  caught  tier 6  B15_output_valid_survives_reset  50 UVM_ERROR, 45 assertions     7.5s
+  caught  tier 1  B01_status_write_clears_all      3 UVM_ERROR                     8.5s
+  caught  tier 1  B02_irq_ignores_int_en           6 UVM_ERROR                     8.6s
+  caught  tier 1  B03_route3_readback_swapped      5 UVM_ERROR                     8.5s
+  caught  tier 1  B04_misaligned_address_accepted  50 UVM_ERROR                    1.5s
+  caught  tier 2  B05_dst_field_off_by_one         50 UVM_ERROR                    1.9s
+  caught  tier 2  B06_disabled_route_forwards      50 UVM_ERROR                    2.0s
+  caught  tier 2  B07_full_counted_on_disabled_route 6 UVM_ERROR                     8.6s
+  caught  tier 3  B08_admission_off_by_one         50 UVM_ERROR                    2.1s
+  caught  tier 3  B09_write_pointer_power_of_two   50 UVM_ERROR                    2.0s
+  caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR, 256 assertions    2.1s
+  caught  tier 4  B11_cut_packet_has_no_last       48 UVM_ERROR, 45 assertions     8.6s
+  caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR, 3 assertions      1.8s
+  caught  tier 5  B13_admission_checks_other_output 50 UVM_ERROR, 1 assertion       2.0s
+  caught  tier 6  B14_enable_resets_to_one         4 UVM_ERROR, 23 assertions      8.5s
 ------------------------------------------------------------------------
  15 of 15 caught.
 ```
@@ -140,6 +140,6 @@ plan's open items and in section 7. To check it:
 
 ```bash
 cd labs/lab-07-capstone/solutions
-make regress          # 130 ok  (130 runs), covergroup : 88.3% (53/60)
+make regress          # 130 ok  (130 runs), covergroup :  97.7% (53/60)
 make check-all        # 15 of 15 caught.  (and SEED=2 to SEED=5)
 ```

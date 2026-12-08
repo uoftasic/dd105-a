@@ -11,11 +11,11 @@ its beats waited for `ready`. Its bins are `none` for 0 cycles, `short_wait` for
 `long_wait` for 4 to 20 and `stalled` for more than 20, and with Lab 04's sinks it reports:
 
 ```text
-         0  __vlAnonCG_cg_pkt.cp_len.oversize
-       257  __vlAnonCG_cg_wait.cp_wait.none
-         2  __vlAnonCG_cg_wait.cp_wait.short_wait
-        18  __vlAnonCG_cg_wait.cp_wait.long_wait
-        57  __vlAnonCG_cg_wait.cp_wait.stalled
+         0  router_env_pkg::router_coverage::cg_pkt.cp_len.oversize
+       257  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.none
+         2  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.short_wait
+        18  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.long_wait
+        57  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.stalled
 ```
 
 Only two of the 334 packets had a longest wait of 1 to 3 cycles. Every other packet either went
