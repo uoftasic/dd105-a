@@ -16,6 +16,10 @@
 // deliver every packet correctly, so the scoreboard can't see it; reading
 // DROP_CNT and comparing it with the tracker's counts is the only check in
 // this testbench that can.
+//
+// check_lengths() is new too. No check of the router can tell whether the
+// stimulus had the lengths the test plan asked for, so it counts them and
+// compares the counts with the weights in rand_packet.
 
 class env;
   localparam int unsigned DRAIN = 50;   // cycles after the last input beat
@@ -30,7 +34,7 @@ class env;
   scoreboard        sb;
   router_coverage   cov;
   tracker           trk;
-  int unsigned      n_drop_reads, n_drop_errors;
+  int unsigned      n_drop_reads, n_drop_errors, n_len_errors;
 
   function new(router_cfg cfg,
                virtual stream_src_if in_vif,
@@ -130,6 +134,40 @@ class env;
     end
   endtask
 
+  // Compare the lengths of the packets the generator randomized with what
+  // the weights in rand_packet ask for (Part 3). Each of the three groups (1
+  // beat, 2 to 7 beats, 8 beats) gets a share p = its weight / the sum of the
+  // weights, so out of n packets you expect n*p of them. A count of n draws
+  // that each land in the group with probability p has a standard deviation
+  // of sqrt(n*p*(1-p)). A count more than 4 standard deviations from n*p is
+  // reported as an error: a correct class gets that far off about once in
+  // 16,000 counts, and a class whose weights don't do what you meant gets
+  // there in a few hundred packets.
+  function void check_lengths();
+    rand_packet  p = gen.new_packet();
+    string       name[3] = '{"1 beat", "2 to 7 beats", "8 beats"};
+    int unsigned w[3], got[3], n, w_sum;
+    real         share, want, tol, diff;
+    w   = '{p.w_one, p.w_mid, p.w_max};
+    got = '{gen.n_len[1], 0, gen.n_len[8]};
+    for (int l = 2; l <= 7; l++) got[1] += gen.n_len[l];
+    n     = got[0] + got[1] + got[2];
+    w_sum = w[0] + w[1] + w[2];
+    $display("[LEN] %0d random packets, weights %0d/%0d/%0d", n, w[0], w[1], w[2]);
+    for (int k = 0; k < 3; k++) begin
+      share = real'(w[k]) / real'(w_sum);
+      want  = n * share;
+      tol   = 4.0 * $sqrt(want * (1.0 - share));
+      diff  = real'(got[k]) - want;
+      if (diff > tol || diff < -tol) begin
+        n_len_errors++;
+        $error("%0d packets of %s, expected %0.0f +- %0.0f", got[k], name[k], want, tol);
+      end else begin
+        $display("[LEN]   %-12s %4d   expected %0.0f +- %0.0f", name[k], got[k], want, tol);
+      end
+    end
+  endfunction
+
   // Write DROP_CNT, which clears both counters, and clear the tracker's.
   task clear_drops();
     apb.write(8'h10, 32'h0);
@@ -155,9 +193,9 @@ class env;
     report();
   endtask
 
-  // Every error the testbench reported: the scoreboard's, the driver's and
-  // the DROP_CNT check's.
+  // Every error the testbench reported: the scoreboard's, the driver's, the
+  // DROP_CNT check's and the length check's.
   function int unsigned n_errors();
-    return drv.n_errors + sb.n_errors + n_drop_errors;
+    return drv.n_errors + sb.n_errors + n_drop_errors + n_len_errors;
   endfunction
 endclass

@@ -34,7 +34,8 @@ build/rtl/router.f: $(wildcard ../common/rtl/*.sv) ../common/bugs.py ../common/i
 
 # ── the constraint experiments ───────────────────────────────────────────────
 # traps/traps.sv is a plain SystemVerilog file with no UVM and no router, so
-# Verilator builds it in seconds. Each experiment prints one line. Every
+# Verilator builds it in seconds. Each experiment prints one line: its counts,
+# the counts the standard leads you to expect, and ok or OFF. Every
 # randomize() call that fails prints UNSATCONSTR warnings; they go to
 # build/traps/run.log, and only their number is shown here.
 TRAPS_DIR := $(BUILD_DIR)/traps

@@ -21,8 +21,8 @@ package router_test_pkg;
   `include "uvm_macros.svh"
 
   // Part 4: packet lengths that add up to target. A 0 is "no packet", so the
-  // plan has 1 to 8 packets. The array has a fixed size because sum() on a
-  // dynamic array can't be solved here (traps line 5).
+  // plan has 1 to 8 packets. The array has a fixed size because Verilator
+  // can't solve sum() on a dynamic array (traps line 5).
   class fill_plan;
     rand int unsigned lens[8];
     int unsigned      target = 8;
@@ -73,9 +73,9 @@ package router_test_pkg;
     // level 8, and then two packets follow:
     //
     //   1. a random packet for DST 0: decided at level 8, so admitted
-    //      (out0_x_at_8, B08's bin), which takes the level to 9 to 16;
+    //      (<out0,at_8>, B08's bin), which takes the level to 9 to 16;
     //   2. a random packet for DST 1, a disabled route whose PORT is 0:
-    //      NOROUTE with the level above 8 (noroute_x_at_9 or noroute_x_high,
+    //      NOROUTE with the level above 8 (<noroute,at_9> or <noroute,high>,
     //      B07's bin). c_dst would keep it off a disabled route, so it is
     //      switched off for this one packet.
     //
@@ -155,6 +155,7 @@ package router_test_pkg;
         e.check_drops();
         e.clear_drops();
       end
+      e.check_lengths();
       close_holes();
       e.check_drops();
       e.report();

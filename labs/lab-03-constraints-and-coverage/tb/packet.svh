@@ -96,11 +96,16 @@ class rand_packet extends packet;
   // The bit is picked with a shift because the index, hdr_dst, is random.
   constraint c_dst { ((route_en >> hdr_dst) & 4'h1) == 4'h1; }
 
-  // TODO (Part 3): weights for the three kinds, and a constraint that picks
-  // len from kind. Then make len rand and delete its assignment below.
+  // The test plan's weights for the three kinds: a quarter of the packets 1
+  // beat long, half 2 to 7 beats long, a quarter exactly 8. env.check_lengths()
+  // reads them. A test can change them before it calls randomize().
+  int unsigned w_one = 25, w_mid = 50, w_max = 25;
 
-  // As shipped, nothing says how often each kind should come out, and len is
-  // picked here, after the solver has picked kind.
+  // TODO (Part 3): constraints that give len the weights above. Then make len
+  // rand and delete its assignment below.
+
+  // As shipped, no constraint uses the weights, and len is picked here, after
+  // the solver has picked kind.
   function void post_randomize();
     case (kind)
       LEN_ONE: len = 1;

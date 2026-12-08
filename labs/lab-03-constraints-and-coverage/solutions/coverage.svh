@@ -11,14 +11,9 @@
 
 class router_coverage;
 
-  // The covergroup takes its values as arguments of sample(). Verilator 5.050
-  // didn't support a covergroup in a class whose coverpoints read a member
-  // of the class (coverpoint f.len): it warned COVERIGN and left the
-  // covergroup out, and uvm.mk's build stopped on that warning. 5.054 builds it.
-  //
-  // Every bin of a crossed coverpoint is written out by name: an array of
-  // bins (bins low[] = {[1:7]}) on a coverpoint in a cross becomes a single
-  // bin here (labs/ref/README.md).
+  // The covergroup takes its values as arguments of sample(), so it counts
+  // exactly the values sample_pkt() hands it. Every bin is written out by
+  // name, so `make cov` lists them under the names the lab text uses.
   covergroup cg_pkt with function sample(int len, int dst, int fate, int level);
     cp_len: coverpoint len {
       bins len1 = {1};

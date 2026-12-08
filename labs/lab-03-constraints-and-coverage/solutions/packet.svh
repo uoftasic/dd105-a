@@ -97,18 +97,18 @@ class rand_packet extends packet;
   // The bit is picked with a shift because the index, hdr_dst, is random.
   constraint c_dst { ((route_en >> hdr_dst) & 4'h1) == 4'h1; }
 
-  // Part 3: how often each kind comes out, in parts of the total (25/50/25
-  // is 25 %, 50 % and 25 %). A test can change them before it calls
-  // randomize().
+  // The test plan's weights for the three kinds: a quarter of the packets 1
+  // beat long, half 2 to 7 beats long, a quarter exactly 8. env.check_lengths()
+  // reads them. A test can change them before it calls randomize().
   int unsigned w_one = 25, w_mid = 50, w_max = 25;
 
-  // The weights go on kind, and len is solved from kind. On this simulator a
-  // dist picks its value first and fails if another constraint rules that
-  // value out (traps line 3), so the dist is kept off len, which a test may
-  // constrain further. Its values are written as numbers: written as the
-  // enum's names, the weight of 50 went to LEN_MAX instead of LEN_MID
-  // (traps line 2).
-  constraint c_kind { kind dist {0 := w_one, 1 := w_mid, 2 := w_max}; }
+  // Part 3: the weights go on kind, and len is solved from kind. A dist gives
+  // each kind its weight, and c_len turns the kind into a length. Written as
+  // `len dist {1 := w_one, [2:7] := w_mid, 8 := w_max}`, the weight of 50
+  // would go to each of the six lengths in the range, so the six would get 300
+  // parts of 350 (`:/` divides a weight across a range instead). With the
+  // weights on kind, a test can also ask for a kind by name.
+  constraint c_kind { kind dist {LEN_ONE := w_one, LEN_MID := w_mid, LEN_MAX := w_max}; }
   constraint c_len  { (kind == LEN_ONE) -> len == 1;
                       (kind == LEN_MID) -> len inside {[2:7]};
                       (kind == LEN_MAX) -> len == 8; }

@@ -109,6 +109,7 @@ package router_test_pkg;
         e.check_drops();
         e.clear_drops();
       end
+      // TODO (Part 3): check the lengths of the random packets.
       close_holes();
       e.check_drops();
       e.report();

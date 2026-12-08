@@ -13,6 +13,7 @@ class generator;
   router_cfg        cfg;
   mailbox #(packet) to_drv;
   int unsigned      n_made;    // packets passed to the driver so far
+  int unsigned      n_len[9];  // run()'s packets by length: n_len[l] have l beats
 
   function new(router_cfg cfg, mailbox #(packet) to_drv);
     this.cfg    = cfg;
@@ -26,13 +27,15 @@ class generator;
     return p;
   endfunction
 
-  // Randomize n packets and pass them to the driver.
+  // Randomize n packets and pass them to the driver. Only these packets are
+  // counted in n_len: a packet a test builds or randomizes itself isn't.
   task run(int unsigned n);
     rand_packet p;
     repeat (n) begin
       p = new_packet();
       if (p.randomize() == 0)
         $fatal(1, "generator: rand_packet randomize() failed with routes %s", cfg.routes);
+      n_len[p.len]++;
       put(p);
     end
   endtask
