@@ -5,7 +5,7 @@
 #
 #     ./run-all.sh
 #
-# It took 1 min 49 s on 2 CPUs with a warm ccache; with an empty one, add about 100 s for each
+# It took 1 min 33 s on 2 CPUs with a warm ccache; with an empty one, add about 80 s for each
 # of the five builds. Each `make run` prints its usual one-line verdict; the lines around it are
 # the ones the pages quote.
 set -u

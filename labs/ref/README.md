@@ -93,7 +93,7 @@ All 11 tests pass on the golden design on seeds 1 to 10, 110 runs in all:
   110 ok  (110 runs)
 ```
 
-The graded test, `router_all_test`, took 5.8 to 6.4 s per run over those ten seeds. On seed 1 it
+The graded test, `router_all_test`, took 6.5 to 7.1 s per run over those ten seeds. On seed 1 it
 runs for 11,981 cycles:
 
 ```
@@ -101,26 +101,26 @@ runs for 11,981 cycles:
 [SB] 1143 register reads checked, 811 writes, 994 to bad addresses; irq wrong in 0 cycles
 ```
 
-`make check-all` on seed 1 (64.2 s in all):
+`make check-all` on seed 1 (72 s in all):
 
 ```
-      ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        6.2s
+      ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        6.8s
 ------------------------------------------------------------------------
-  caught  tier 1  B01_status_write_clears_all      17 UVM_ERROR                    6.1s
-  caught  tier 1  B02_irq_ignores_int_en           22 UVM_ERROR                    6.1s
-  caught  tier 1  B03_route3_readback_swapped      20 UVM_ERROR                    6.2s
-  caught  tier 1  B04_misaligned_address_accepted  50 UVM_ERROR, 40 assertions     0.7s
+  caught  tier 1  B01_status_write_clears_all      17 UVM_ERROR                    6.8s
+  caught  tier 1  B02_irq_ignores_int_en           22 UVM_ERROR                    6.8s
+  caught  tier 1  B03_route3_readback_swapped      20 UVM_ERROR                    6.8s
+  caught  tier 1  B04_misaligned_address_accepted  50 UVM_ERROR, 40 assertions     0.8s
   caught  tier 2  B05_dst_field_off_by_one         50 UVM_ERROR                    0.2s
   caught  tier 2  B06_disabled_route_forwards      50 UVM_ERROR                    0.3s
-  caught  tier 2  B07_full_counted_on_disabled_route 33 UVM_ERROR                    6.2s
-  caught  tier 3  B08_admission_off_by_one         50 UVM_ERROR                    5.0s
-  caught  tier 3  B09_write_pointer_power_of_two   50 UVM_ERROR                    0.2s
+  caught  tier 2  B07_full_counted_on_disabled_route 33 UVM_ERROR                    6.8s
+  caught  tier 3  B08_admission_off_by_one         50 UVM_ERROR                    5.7s
+  caught  tier 3  B09_write_pointer_power_of_two   50 UVM_ERROR                    0.3s
   caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR, 35 assertions     0.2s
-  caught  tier 4  B11_cut_packet_has_no_last       38 UVM_ERROR, 30 assertions     6.2s
-  caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR, 28 assertions     2.9s
-  caught  tier 5  B13_admission_checks_other_output 50 UVM_ERROR, 1 assertion       5.0s
-  caught  tier 6  B14_enable_resets_to_one         25 UVM_ERROR, 1793 assertions    6.1s
-  caught  tier 6  B15_output_valid_survives_reset  46 UVM_ERROR, 49 assertions     6.2s
+  caught  tier 4  B11_cut_packet_has_no_last       38 UVM_ERROR, 30 assertions     6.9s
+  caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR, 28 assertions     3.3s
+  caught  tier 5  B13_admission_checks_other_output 50 UVM_ERROR, 1 assertion       5.7s
+  caught  tier 6  B14_enable_resets_to_one         25 UVM_ERROR, 1793 assertions    6.8s
+  caught  tier 6  B15_output_valid_survives_reset  46 UVM_ERROR, 49 assertions     6.8s
 ------------------------------------------------------------------------
  15 of 15 caught.
 ```
@@ -141,7 +141,7 @@ Measured on ieee-asic-1 in the course image with 2 CPUs and 3 GB, with `uvm.mk`'
 first build, with an empty ccache, took 128 s. Rebuilds after edits to the testbench files took
 between 30 s and 134 s, and six of the eight took more than 100 s. A run that needs no rebuild
 (a new seed, test or plusarg) started and finished `router_smoke_test` in 0.5 s, and
-`router_all_test` takes about 6 s.
+`router_all_test` takes about 7 s.
 
 ## Simulator probes
 

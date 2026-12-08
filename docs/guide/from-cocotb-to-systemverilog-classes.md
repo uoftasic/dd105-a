@@ -30,7 +30,7 @@ has three consequences for how you work:
 - **Every change to the testbench means a rebuild.** You can rerun a Python test as soon as you've
   changed it, because Python isn't compiled. A changed SystemVerilog class has to go through
   Verilator and g++ again, and because the UVM library is compiled in with it, a rebuild in Lab 01
-  took from 26 s to 99 s, depending on what was changed.
+  took from 27 s to 78 s, depending on what was changed.
   [What a framework buys you](../guide/what-a-framework-buys-you.md) has Lab 01's numbers and
   explains why they differ.
 - **Mistakes show up at two different times.** A type error, a misspelt name or a missing

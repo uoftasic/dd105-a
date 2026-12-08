@@ -9,8 +9,8 @@ SystemVerilog.
 Run it in the course image, from this folder:
 
 ```bash
-make cocotb            # the cocotb test on the correct ALU (Icarus, about 25 s)
-make build             # the UVM simulator (about 100 s the first time)
+make cocotb            # the cocotb test on the correct ALU (Icarus, about 15 s)
+make build             # the UVM simulator (about 90 s the first time)
 make run               # alu_rand_test on the correct ALU
 make check BUG=A03     # pass on the correct ALU, fail on A03
 make clean             # remove build/ (the ccache at the top of the clone stays)

@@ -12,7 +12,7 @@ reaches two coverage holes, where B07 and B08 hide.
 Run it in the course image, from this folder:
 
 ```bash
-make build                         # the simulator (94 to 110 s the first time, on 2 CPUs)
+make build                         # the simulator (about 90 s the first time, on 2 CPUs)
 make run                           # router_rand_test on the golden router
 make cov                           # every coverage.dat under build/runs, merged, bin by bin
 make traps                         # the constraint experiments in traps/traps.sv (under 10 s)

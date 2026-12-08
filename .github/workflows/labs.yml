@@ -28,10 +28,10 @@
 # every check passing: 29 min 39 s with an empty ccache (16 builds of 82 to
 # 123 s each), and 6 min 42 s with the ccache that run left (every build 10 to
 # 19 s), which is what actions/cache gives every run after the first. In the
-# 2026.11 image every check passed on Dec 7, 2026, in 43 min 38 s with an
-# empty ccache, on a machine busy with other containers (16 builds of 91
-# to 182 s). Add the free-disk step and the pull of the image, which a local
-# rehearsal can't measure.
+# 2026.11 image every check passed on Dec 8, 2026, in 28 min 27 s with an
+# empty ccache, on an otherwise idle machine (16 builds of 75 to 118 s).
+# Add the free-disk step and the pull of the image, which a local rehearsal
+# can't measure.
 #
 # The weekly run catches breakage from outside the repo: a digest Docker Hub
 # stops serving, or a change to GitHub's runners.

@@ -35,7 +35,7 @@ but use ours anyway, because your Lab 04 edits were in `router_env_pkg.sv` and
 | `tb/router_vseq_pkg.sv` | the virtual sequences; you write `router_lab05_vseq` (Part 4) |
 | `tb/router_tests_pkg.sv` | `router_test` (Lab 04's `router_inject_test`, then your virtual sequence), `router_lab05_test` (the sequence alone) and `router_sink_test` (Part 3) |
 
-Time: about 2 h. On the course's 2 CPUs our first build took 137 s, and the rebuilds after
+Time: about 2 h. On the course's 2 CPUs our first build took 105 s, and the rebuilds after
 the edits in Parts 2, 3 and 4 took 103 s, 32 s and 105 s.
 
 ## Part 1: The Lab 04 testbench against this lab's bugs
@@ -50,13 +50,13 @@ the cycle where the router went wrong?
    make build
    ```
 
-   The banner says a cold build takes 1.5 to 2.5 minutes on 2 CPUs, and ours took 137 s. Near the
+   The banner says a cold build takes 1.5 to 2.5 minutes on 2 CPUs, and ours took 105 s. Near the
    end it prints Verilator's report:
 
    ```text
    - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
-   - Verilator: Built from 59.793 MB sources in 431 modules, into 22.862 MB in 3211 C++ files needing 0.016 MB
-   - Verilator: Walltime 137.171 s (elab=1.007, cvt=9.429, bld=125.727); cpu 11.860 s on 2 threads; allocated 985.000 MB
+   - Verilator: Built from 59.792 MB sources in 431 modules, into 22.862 MB in 3211 C++ files needing 0.016 MB
+   - Verilator: Walltime 104.519 s (elab=0.871, cvt=7.307, bld=95.583); cpu 9.249 s on 2 threads; allocated 984.625 MB
    ```
 
 2. Run the graded test, `router_test`. It runs everything `router_inject_test` did in Lab 04 and

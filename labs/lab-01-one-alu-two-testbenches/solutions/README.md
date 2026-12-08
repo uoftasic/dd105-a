@@ -24,7 +24,7 @@ cp my_alu_pkg.sv tb/alu_pkg.sv
 ```
 
 The solution adds members to the scoreboard class, so swapping it in costs nearly a full build:
-87 s and 99 s when we timed it on 2 CPUs.
+75 s and 76 s when we timed it on 2 CPUs.
 
 ## What changed
 

@@ -32,7 +32,7 @@ Package: [`labs/lab-04-the-same-testbench-in-uvm/`](https://github.com/uoftasic/
   | After Part 3 | | |
   | After Part 4 | | |
 
-Time: about 2 h 30 min. On the course's 2 CPUs the first build took us 137 s, and the rebuilds
+Time: about 2 h 30 min. On the course's 2 CPUs the first build took us 101 s, and the rebuilds
 after each part's edits took 30 s and 31 s in Part 2, 105 s and 32 s in Part 3, and 105 s in
 Part 4.
 
@@ -47,19 +47,18 @@ Does the port do what the Lab 03 testbench did, and which of this lab's bugs doe
    make build
    ```
 
-   The banner says a cold build takes 1.5 to 2.5 minutes on 2 CPUs, and ours took 137 s. It ends
+   The banner says a cold build takes 1.5 to 2.5 minutes on 2 CPUs, and ours took 101 s. It ends
    with:
 
    ```text
    - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
    - Verilator: Built from 48.746 MB sources in 415 modules, into 21.271 MB in 2957 C++ files needing 0.016 MB
-   - Verilator: Walltime 136.229 s (elab=0.987, cvt=9.206, bld=124.763); cpu 11.314 s on 2 threads; allocated 874.875 MB
+   - Verilator: Walltime 100.477 s (elab=0.844, cvt=6.552, bld=92.372); cpu 8.404 s on 2 threads; allocated 875.375 MB
    ```
 
-   and then a line saying it built `build/sim` in 137 s, and a ccache line. Ours said
-   `Hits: 115 / 360`, because our ccache already held other builds. Yours holds the builds of
-   Labs 01 to 03, so the counts on your ccache line will differ. Write your build time in your
-   table.
+   and then a line saying it built `build/sim` in 101 s, and a ccache line. Ours said
+   `Hits: 0 / 38`, because our ccache started empty. Yours holds the builds of Labs 01 to 03, so
+   the counts on your ccache line will differ. Write your build time in your table.
 
 2. While it builds, open the files in `tb/`. Apart from the top module, `router_tb_top.sv`, every
    piece of the Lab 03 testbench is in one of these four files, and most of its classes are now UVM

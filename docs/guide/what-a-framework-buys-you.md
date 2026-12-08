@@ -73,10 +73,10 @@ These are the costs Lab 01 measured, in the course image on 2 CPUs:
 | | cocotb, on Icarus | UVM, on Verilator |
 |---|---|---|
 | Lines of code (not counting blank lines and comments) | 94 | 282 |
-| First build | 0.6 s | 91 s |
-| Rebuild after you change the testbench | none | 26 s to 99 s |
-| Run | 23.8 s, 17.5 s of it in `t02`'s 393,216 vectors | 1.17 s for 2000 vectors |
-| Time per vector | about 0.04 ms | about 0.6 ms |
+| First build | 1.2 s | 91 s |
+| Rebuild after you change the testbench | none | 27 s to 78 s |
+| Run | 14.3 s, 12.1 s of it in `t02`'s 393,216 vectors | 1.17 s for 2000 vectors |
+| Time per vector | about 0.03 ms | about 0.6 ms |
 
 **Lines.** The UVM testbench has three times as many code lines, and most of the extra lines are in
 pieces the cocotb test doesn't need: an agent and an environment that create the other pieces and
@@ -92,15 +92,15 @@ the build took 13.3 s, so most of the 91 s goes to the UVM library rather than t
 **Rebuilds.** A change to a Python test costs nothing before the next run. A change to a
 SystemVerilog class costs a rebuild, and how long it takes depends on what you changed. The course
 keeps a compiler cache (ccache) in your clone, so a rebuild can reuse whatever didn't change.
-Changing `repeat (3)` to `repeat (4)` in `alu_base_test`'s `run_phase` rebuilt in 26 s, with 35 of
-36 compiled files taken from the cache. Adding one member to the scoreboard class rebuilt in 93 s,
-with only 10 of 36 taken from the cache, because a new member changes the class's layout and most
+Changing `repeat (3)` to `repeat (4)` in `alu_base_test`'s `run_phase` rebuilt in 27 s, with 33 of
+34 compiled files taken from the cache. Adding one member to the scoreboard class rebuilt in 78 s,
+with only 10 of 34 taken from the cache, because a new member changes the class's layout and most
 of the C++ that Verilator generates changes with it. So when you can, put a change inside a
 function or task body rather than adding a member, or make it through a plusarg such as `+N=500`,
 which needs no rebuild at all.
 
 **Speed.** Per vector, the UVM testbench is more than ten times slower than the cocotb test, about
-0.6 ms against 0.04 ms. The run is still quick, 1.17 s, because the test sends 2000 random vectors
+0.6 ms against 0.03 ms. The run is still quick, 1.17 s, because the test sends 2000 random vectors
 rather than sweeping all 393,216 as DD104's `t02` does.
 
 Running UVM on Verilator 5.054 has two more costs. A UVM run that reports errors still exits with
@@ -148,8 +148,8 @@ moves it into UVM and counts what moved and what was added.
    <details>
    <summary>Answer</summary>
 
-   About 26 s, because after a change inside a function body the ccache can still supply almost
-   every compiled file. A new member costs close to a full build, about 93 s in our run, because it
+   About 27 s, because after a change inside a function body the ccache can still supply almost
+   every compiled file. A new member costs close to a full build, about 78 s in our run, because it
    changes the class's layout and most of the generated C++ changes with it.
 
    </details>

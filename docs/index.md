@@ -75,7 +75,7 @@ This course uses UVM in SystemVerilog only. Its sibling course, DD105-B, covers 
 version of UVM, which is in the workbench image (version 4.0.1). In the research for these courses,
 a UVM environment for the ALU written in pyuvm built in 17 s, because Verilator then compiles only
 the design. The SystemVerilog version compiles the whole UVM library with it, which takes about
-100 s from cold with this course's build settings.
+90 s from cold with this course's build settings.
 
 ## Getting help
 

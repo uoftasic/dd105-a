@@ -62,11 +62,12 @@ VERBOSE      ?=
 
 # ── how the build is done ────────────────────────────────────────────────────
 JOBS      ?= 2
-# Verilator 5.050 concatenates its C++ into as many files as there are jobs.
-# With -j 2 that makes two files so big that g++ needs 2.6 GB for one at -Os,
-# and two at once swap in a 3 GB container: a 526 s cold build. Eight groups
-# and -O0 measured 103 s, and the simulator runs about 1.4 times slower
-# (2,000 ALU items: 1.68 s against 1.19 s). OPT_FAST=-Os for long regressions.
+# Verilator concatenates its C++ into as many files as there are jobs. On
+# 5.050, with -j 2, that made two files so big that g++ needed 2.6 GB for one
+# at -Os, and two at once swapped in a 3 GB container: a 526 s cold build. On
+# 5.054, Lab 01 with eight groups built cold in 85 s at -O0 and 136 s at -Os,
+# and the -O0 simulator runs about 1.6 times slower (2,000 ALU items: 1.12 s
+# against 0.70 s). OPT_FAST=-Os for long regressions.
 OUTPUT_GROUPS ?= 8
 OPT_FAST  ?= -O0
 COVERAGE  ?= 1

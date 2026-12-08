@@ -22,8 +22,8 @@ folders in turn, in the order of the sections below, and `make -C guide-examples
 CPUs.
 
 In a fresh clone with an empty ccache, in the course image with 2 CPUs and 3 GB,
-`make -C guide-examples` built all fifteen in 24 min (1,439 s). Each build took 82 to 106 s, and
-the ccache held 1.5 GB at the end. After `make clean`, with the ccache warm, the six examples from
+`make -C guide-examples` built all fifteen in 19 min (1,152 s). Each build took 71 to 82 s, and
+the ccache held 1.6 GB at the end. After `make clean`, with the ccache warm, the six examples from
 `constrained-random-on-verilator` to `the-factory-and-config-db` rebuilt in 13 to 32 s each. A run
 takes under two seconds.
 
@@ -35,17 +35,17 @@ writeup. *Getting started* quotes a run of Lab 01's own targets in
 
 ```bash
 make clean-cache && make clean
-make build                          # the first build, 126 s
-make run                            # ok: 0 UVM_ERROR, 0 UVM_FATAL   1.18 s
+make build                          # the first build, 94 s
+make run                            # ok: 0 UVM_ERROR, 0 UVM_FATAL   1.15 s
 make check-all                      # 2 of 3 caught, then make's error line
-make cocotb                         # build 0.4 s, run 23.0 s
+make cocotb                         # build 1.2 s, run 14.3 s
 make clean
 ```
 
 and the version checks from Lab 01, Part 1. The two rebuild times came from two one-line edits to
 `tb/alu_pkg.sv` in a scratch copy, each undone afterwards: `repeat (3)` changed to `repeat (4)` in
-`alu_base_test::run_phase()` (27 s), and an `int unsigned n_extra;` member added to
-`alu_scoreboard` (108 s).
+`alu_base_test::run_phase()` (22 s), and an `int unsigned n_extra;` member added to
+`alu_scoreboard` (79 s).
 
 ## from-cocotb-to-systemverilog-classes
 
@@ -315,7 +315,7 @@ This page has no example of its own. It quotes runs of Lab 07's starter package 
 `./run-all.sh`, run from this folder, covers the last five examples above, from
 `assertions-for-interface-rules` to `regressions-and-seeds`. It rebuilds each of them from a clean
 `build/`, runs every command in their tables and prints the lines the pages quote. It took 1 min
-49 s with a warm ccache; with an empty one, add the five cold builds of about 100 s each.
+33 s with a warm ccache; with an empty one, add the five cold builds of about 80 s each.
 
 ## Figures
 

@@ -136,27 +136,27 @@ What does the cocotb test cost to build and run, and what does it report on each
    make cocotb
    ```
 
-   Icarus runs it, as in DD104, and it takes about 25 seconds. At the end you should see:
+   Icarus runs it, as in DD104, and it takes about 15 seconds. At the end you should see:
 
    ```text
    393224.00ns INFO     cocotb.regression                  ********************************************************************************************************
                                                            ** TEST                                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
                                                            ********************************************************************************************************
-                                                           ** test_alu.t01_one_vector_per_operation            PASS           6.00           0.00       6710.89  **
-                                                           ** test_alu.t02_every_vector_the_alu_can_be_given   PASS      393216.00          17.50      22472.77  **
-                                                           ** test_alu.t03_the_undefined_opcodes               PASS           2.00           0.00       8264.64  **
+                                                           ** test_alu.t01_one_vector_per_operation            PASS           6.00           0.00       9980.37  **
+                                                           ** test_alu.t02_every_vector_the_alu_can_be_given   PASS      393216.00          12.12      32444.72  **
+                                                           ** test_alu.t03_the_undefined_opcodes               PASS           2.00           0.00       8251.41  **
                                                            ********************************************************************************************************
-                                                           ** TESTS=3 PASS=3 FAIL=0 SKIP=0                               393224.00          17.50      22468.63  **
+                                                           ** TESTS=3 PASS=3 FAIL=0 SKIP=0                               393224.00          12.12      32439.97  **
                                                            ********************************************************************************************************
    ALU: no bug switched on, this is the golden ALU
    ========================================================================
-    cocotb, test_alu on icarus, the golden ALU: build 0.6 s, run 23.8 s
+    cocotb, test_alu on icarus, the golden ALU: build 1.2 s, run 14.3 s
    ========================================================================
    ```
 
    The line between the last two rules is the lab's makefile reporting how long the build and the
-   run each took. The build is Icarus compiling `rtl/alu.sv`, a 94-line file, which takes well
-   under a second (a build with nothing to do took 0.4 s, all of it `make` itself). The run is
+   run each took. The build is Icarus compiling `rtl/alu.sv`, a 94-line file, which takes about a
+   second (a build with nothing to do took 0.5 s, all of it `make` itself). The run is
    mostly `t02` driving all 393,216 vectors, and the rest is starting Python and cocotb. Write both
    times in your table. Times are ballpark, but the counts in this lab are exact.
 
@@ -167,42 +167,42 @@ What does the cocotb test cost to build and run, and what does it report on each
    make cocotb-all
    ```
 
-   It takes about 85 seconds. You should see:
+   It takes about a minute. You should see:
 
    ```text
    ========================================================================
-   ** test_alu.t01_one_vector_per_operation            PASS           6.00           0.00       8089.30  **
-   ** test_alu.t02_every_vector_the_alu_can_be_given   PASS      393216.00          17.42      22569.25  **
-   ** test_alu.t03_the_undefined_opcodes               PASS           2.00           0.00      11199.74  **
-   ** TESTS=3 PASS=3 FAIL=0 SKIP=0                               393224.00          17.43      22565.68  **
+   ** test_alu.t01_one_vector_per_operation            PASS           6.00           0.00      10340.95  **
+   ** test_alu.t02_every_vector_the_alu_can_be_given   PASS      393216.00          11.77      33397.86  **
+   ** test_alu.t03_the_undefined_opcodes               PASS           2.00           0.00      14779.70  **
+   ** TESTS=3 PASS=3 FAIL=0 SKIP=0                               393224.00          11.78      33394.42  **
    ALU: no bug switched on, this is the golden ALU
-    cocotb, test_alu on icarus, the golden ALU: build 0.6 s, run 23.1 s
+    cocotb, test_alu on icarus, the golden ALU: build 1.2 s, run 13.9 s
    ========================================================================
    AssertionError: SUB(0xC8, 0x3C) gave out=0x74 N=0 Z=0, expected out=0x8C N=1 Z=0
    AssertionError: 65024 of 393216 vectors have the wrong VALUE: {'SUB': 65024}.
-   ** test_alu.t01_one_vector_per_operation            FAIL           2.00           0.00       2269.65  **
-   ** test_alu.t02_every_vector_the_alu_can_be_given   FAIL      393216.00          17.84      22044.46  **
-   ** test_alu.t03_the_undefined_opcodes               PASS           2.00           0.00       9446.63  **
-   ** TESTS=3 PASS=1 FAIL=2 SKIP=0                               393220.00          17.85      22033.48  **
+   ** test_alu.t01_one_vector_per_operation            FAIL           2.00           0.00       4221.87  **
+   ** test_alu.t02_every_vector_the_alu_can_be_given   FAIL      393216.00          12.06      32596.94  **
+   ** test_alu.t03_the_undefined_opcodes               PASS           2.00           0.00      13375.96  **
+   ** TESTS=3 PASS=1 FAIL=2 SKIP=0                               393220.00          12.06      32591.93  **
    ALU: bug A01 switched on
-    cocotb, test_alu on icarus, A01: build 0.4 s, run 19.9 s
+    cocotb, test_alu on icarus, A01: build 0.5 s, run 13.3 s
    ========================================================================
    AssertionError: NAND(0xC3, 0x1D) gave out=0x20 N=0 Z=0, expected out=0xFE N=1 Z=0
    AssertionError: 65280 of 393216 vectors have the wrong VALUE: {'NAND': 65280}.
-   ** test_alu.t01_one_vector_per_operation            FAIL           4.00           0.00       4213.26  **
-   ** test_alu.t02_every_vector_the_alu_can_be_given   FAIL      393216.00          17.54      22419.88  **
-   ** test_alu.t03_the_undefined_opcodes               PASS           2.00           0.00       8551.08  **
-   ** TESTS=3 PASS=1 FAIL=2 SKIP=0                               393222.00          17.55      22408.87  **
+   ** test_alu.t01_one_vector_per_operation            FAIL           4.00           0.00       6637.20  **
+   ** test_alu.t02_every_vector_the_alu_can_be_given   FAIL      393216.00          12.03      32674.84  **
+   ** test_alu.t03_the_undefined_opcodes               PASS           2.00           0.00      13376.59  **
+   ** TESTS=3 PASS=1 FAIL=2 SKIP=0                               393222.00          12.04      32669.40  **
    ALU: bug A02 switched on
-    cocotb, test_alu on icarus, A02: build 0.4 s, run 19.6 s
+    cocotb, test_alu on icarus, A02: build 0.5 s, run 13.3 s
    ========================================================================
    AssertionError: Every value is correct, and 25726 of 393216 vectors have the wrong FLAGS: {'ADD': 3840, 'SUB': 3840, 'OR': 255, 'NAND': 255, 'SHL': 14400, 'SHR': 3136}.
-   ** test_alu.t01_one_vector_per_operation            PASS           6.00           0.00       8040.20  **
-   ** test_alu.t02_every_vector_the_alu_can_be_given   FAIL      393216.00          17.73      22172.35  **
-   ** test_alu.t03_the_undefined_opcodes               PASS           2.00           0.00      10796.15  **
-   ** TESTS=3 PASS=2 FAIL=1 SKIP=0                               393224.00          17.74      22161.85  **
+   ** test_alu.t01_one_vector_per_operation            PASS           6.00           0.00       9389.42  **
+   ** test_alu.t02_every_vector_the_alu_can_be_given   FAIL      393216.00          11.70      33600.06  **
+   ** test_alu.t03_the_undefined_opcodes               PASS           2.00           0.00      13484.09  **
+   ** TESTS=3 PASS=2 FAIL=1 SKIP=0                               393224.00          11.70      33595.26  **
    ALU: bug A03 switched on
-    cocotb, test_alu on icarus, A03: build 0.4 s, run 19.7 s
+    cocotb, test_alu on icarus, A03: build 0.5 s, run 12.9 s
    ========================================================================
    ```
 
@@ -491,11 +491,11 @@ What does it take to make the UVM scoreboard catch A03, and what does the change
    With the reference solution's edit you should see:
 
    ```text
-    built /foss/designs/modules/dd105-a/labs/lab-01-one-alu-two-testbenches/build/sim in 129 s (42M; the 865M of generated C++ was deleted, SLIM=0 keeps it)
-    ccache:  Hits: 65 / 178 (36.52%)  Misses: 113 / 178 (63.48%)
+    built /foss/designs/modules/dd105-a/labs/lab-01-one-alu-two-testbenches/build/sim in 75 s (42M; the 865M of generated C++ was deleted, SLIM=0 keeps it)
+    ccache:  Hits: 10 / 68 (14.71%)  Misses: 58 / 68 (85.29%)
    ```
 
-   An earlier run of the same edit took 87 s. The ccache counts add up across builds, so this build
+   A second run of the same edit took 76 s. The ccache counts add up across builds, so this build
    looked up 34 compiled files and found 10. Write your rebuild time in your table. Why did it cost
    almost as much as the first build?
 
@@ -504,13 +504,13 @@ What does it take to make the UVM scoreboard catch A03, and what does the change
 
    It cost almost a full build because the edit adds members, the new counters, to a class. We
    timed two one-line edits to compare. A change inside a task's body, `repeat (3)` to
-   `repeat (4)` in the `run_phase` of `alu_base_test`, rebuilt in 26 s, with 35 of the 36 compiled
-   files taken from the ccache. Adding one `int unsigned` member to the scoreboard rebuilt in 93 s,
-   with 10 of 36 from the ccache. Adding a member changes the class's layout, and most of the C++
+   `repeat (4)` in the `run_phase` of `alu_base_test`, rebuilt in 27 s, with 33 of the 34 compiled
+   files taken from the ccache. Adding one `int unsigned` member to the scoreboard rebuilt in 78 s,
+   with 10 of 34 from the ccache. Adding a member changes the class's layout, and most of the C++
    that Verilator generates changes with it. So where you can, iterate by changing plusargs or the
    bodies of tasks and functions, and expect a change to what a class holds to cost close to a
    full build. If your own edit changed only the bodies of tasks and functions, your rebuild was
-   closer to 26 s. A cocotb test needs no build at all when you change it, because Python isn't
+   closer to 27 s. A cocotb test needs no build at all when you change it, because Python isn't
    compiled.
 
    </details>
@@ -604,10 +604,10 @@ Questions:
    <details>
    <summary>Answer</summary>
 
-   It cost about three times the code (282 lines against 94), a first build of about 100 s
-   against under a second, and a rebuild of 26 to 129 s every time you changed the testbench,
+   It cost about three times the code (282 lines against 94), a first build of about 90 s
+   against about a second, and a rebuild of 27 to 78 s every time you changed the testbench,
    against nothing for a Python test. It isn't faster per vector either, since 2000 vectors in
-   about 1.2 s is about 0.6 ms each, and cocotb's 393,216 in about 17 s is about 0.04 ms each.
+   about 1.2 s is about 0.6 ms each, and cocotb's 393,216 in about 12 s is about 0.03 ms each.
 
    You saw what it gave you in Part 5. The flag check went into one class, and both tests used it
    without being edited, because stimulus and checking are separate pieces. In `test_alu.py`, by
@@ -644,15 +644,15 @@ Run the cocotb test on Verilator instead of Icarus:
 make cocotb COCOTB_SIM=verilator
 ```
 
-Its first build took 13.3 s and its run 17.3 s:
+Its first build took 13.3 s and its run 10.6 s:
 
 ```text
-                                                        ** TESTS=3 PASS=3 FAIL=0 SKIP=0                               393224.00          11.48      34242.85  **
+                                                        ** TESTS=3 PASS=3 FAIL=0 SKIP=0                               393224.00           8.42      46720.06  **
                                                         ********************************************************************************************************
 ALU: no bug switched on, this is the golden ALU
-- :0: Verilog $finish
+- (null):0: Verilog $finish
 ========================================================================
- cocotb, test_alu on verilator, the golden ALU: build 13.3 s, run 17.3 s
+ cocotb, test_alu on verilator, the golden ALU: build 13.3 s, run 10.6 s
 ========================================================================
 ```
 

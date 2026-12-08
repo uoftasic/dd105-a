@@ -77,12 +77,12 @@ we measured for Lab 01 in the course image, on 2 CPUs of a shared machine:
 
 | Job | Wall time |
 |---|---|
-| The first build, with an empty compiler cache | 126 s |
-| A rebuild after a change inside one function | 27 s |
-| A rebuild after adding a member to a class | 108 s |
+| The first build, with an empty compiler cache | 94 s |
+| A rebuild after a change inside one function | 22 s |
+| A rebuild after adding a member to a class | 79 s |
 | One run of the random test, 2000 vectors | 1.2 s |
-| `make check-all`: the test against the correct ALU and three bugs | four runs of 1.1 s to 1.2 s |
-| The cocotb test on Icarus, for comparison | 23.0 s, and 0.4 s to build |
+| `make check-all`: the test against the correct ALU and three bugs | four runs of 1.1 s each |
+| The cocotb test on Icarus, for comparison | 14.3 s, and 1.2 s to build |
 
 The build prints its own estimate when it starts:
 
@@ -98,9 +98,9 @@ We ran it with the course folder mounted at `/w`, so on the workbench your paths
 `/foss/designs/modules/dd105-a` instead. While it builds, the terminal shows a `compiling` line for
 each C++ file in the build.
 
-Build times vary with the machine and with whatever else it's doing. Lab 01's own writeup records a
-first build of 91 s, and rebuilds of 26 s and 93 s for the same two kinds of change. So use the
-table to judge how long to wait, and don't expect your times to match it.
+Build times vary with the machine and with whatever else it's doing. Over five of our own runs on
+the same machine, the first build took 85 to 94 s. So use the table to judge how long to wait, and
+don't expect your times to match it.
 
 The two rebuild times differ because of what changed. A change inside a function body leaves most
 of the generated C++ as it was, so the compiler cache can supply the compiled copy of almost every

@@ -37,7 +37,7 @@ are in the same files you edited. Here is what we added for you:
 | `tb/router_regs.vlt` | the five register signals the back door reaches (Part 6) |
 
 Time: about 2 h. You'll build the simulator seven times. On the course's 2 CPUs our first build
-took 163 s, and the rebuilds after each part's edits took 107 s (Part 2), 108 s and 113 s (Part 3),
+took 111 s, and the rebuilds after each part's edits took 107 s (Part 2), 108 s and 113 s (Part 3),
 35 s (Part 4), and 105 s and 107 s (Part 5), which comes to about 12 minutes of building. Each
 `make check-all` runs six simulations, each taking about 5 s or less.
 
@@ -52,12 +52,12 @@ What does your Lab 05 testbench check about the registers?
    make build
    ```
 
-   Ours took 163 s. Near the end it prints Verilator's report:
+   Ours took 111 s. Near the end it prints Verilator's report:
 
    ```text
    - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
-   - Verilator: Built from 63.626 MB sources in 449 modules, into 24.529 MB in 3438 C++ files needing 0.016 MB
-   - Verilator: Walltime 162.790 s (elab=1.162, cvt=11.700, bld=148.871); cpu 13.389 s on 2 threads; allocated 1115.750 MB
+   - Verilator: Built from 63.625 MB sources in 449 modules, into 24.529 MB in 3438 C++ files needing 0.016 MB
+   - Verilator: Walltime 111.100 s (elab=0.924, cvt=8.562, bld=100.830); cpu 10.604 s on 2 threads; allocated 1114.000 MB
    ```
 
 2. Run the graded test, `router_test`, and pull the scoreboard's summary out of the log:

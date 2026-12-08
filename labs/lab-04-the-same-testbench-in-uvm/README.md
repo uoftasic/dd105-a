@@ -13,7 +13,7 @@ scoreboard, the stall test and the factory override. The router and its planted 
 Run it in the course image, from this folder:
 
 ```bash
-make build                                   # the simulator (116 s the first time, on 2 CPUs)
+make build                                   # the simulator (about 100 s the first time, on 2 CPUs)
 make run                                     # router_inject_test on the golden router
 make run UVM_TESTNAME=router_class_test      # another test, no rebuild
 make check-all                               # pass on the golden router, fail on B06 and B13

@@ -34,7 +34,7 @@ Package: [`labs/lab-03-constraints-and-coverage/`](https://github.com/uoftasic/d
   cd labs/lab-03-constraints-and-coverage
   ```
 
-Time: about 1 h 30 min. On 2 CPUs, the lab's builds took us 168 s (the first), 100 s (Part 2),
+Time: about 1 h 30 min. On 2 CPUs, the lab's builds took us 92 s (the first), 80 s (Part 2),
 and about 90 s for each of the three rebuilds in Parts 3 and 4, and `make traps` took 9 s.
 
 ## Part 1: The testbench you start from
@@ -47,23 +47,23 @@ What does the starting testbench check, and does it catch this lab's two bugs?
    make build
    ```
 
-   It took us 168 s (our other cold builds of this package took 94 to 110 s), and it ends with:
+   It took us 92 s, and it ends with:
 
    ```text
    - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
-   - Verilator: Built from 48.442 MB sources in 400 modules, into 18.794 MB in 2575 C++ files needing 0.016 MB
-   - Verilator: Walltime 167.591 s (elab=1.198, cvt=10.935, bld=154.263); cpu 11.021 s on 2 threads; allocated 685.375 MB
+   - Verilator: Built from 48.446 MB sources in 400 modules, into 18.795 MB in 2575 C++ files needing 0.016 MB
+   - Verilator: Walltime 92.345 s (elab=0.766, cvt=5.252, bld=85.682); cpu 6.936 s on 2 threads; allocated 683.750 MB
    ========================================================================
-    built /w/labs/lab-03-constraints-and-coverage/build/sim in 168 s (43M; the 880M of generated C++ was deleted, SLIM=0 keeps it)
-    ccache:  Hits: 95 / 286 (33.22%)  Misses: 191 / 286 (66.78%)
+    built /w/labs/lab-03-constraints-and-coverage/build/sim in 92 s (43M; the 881M of generated C++ was deleted, SLIM=0 keeps it)
+    ccache:  Hits: 0 / 36 ( 0.00%)  Misses: 36 / 36 (100.0%)
    ========================================================================
     /w/labs/lab-03-constraints-and-coverage/build/sim is up to date.
    ```
 
    We ran it with the course folder mounted at `/w`; your paths start with
    `/foss/designs/modules/dd105-a` instead. The ccache counts add up over every build in your
-   clone, so yours include the builds of Labs 01 and 02. Ours included builds of other labs, so
-   the two won't match.
+   clone, so yours include the builds of Labs 01 and 02. Ours started empty, so the two won't
+   match.
 
 2. While it builds, read the files in `tb/`. Most of them are Lab 02's:
 
@@ -213,7 +213,7 @@ What does `router_rand_test` send the router, and which fates and levels does it
    ```
 
    Adding a covergroup changes what the class holds, so expect a rebuild that costs close to a full
-   build; ours took 100 s.
+   build; ours took 80 s.
 
 4. Every run writes the hit count of every bin to `coverage.dat` in its run folder, and `make cov`
    merges every `coverage.dat` under `build/runs`, so delete the old runs first and then run the

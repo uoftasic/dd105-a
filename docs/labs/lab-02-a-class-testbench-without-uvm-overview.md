@@ -19,7 +19,7 @@ Package: [`labs/lab-02-a-class-testbench-without-uvm/`](https://github.com/uofta
   [specification](../reference/router-spec.md) open. You'll use its Packets, Routing and
   The outputs sections, and the stream rules under Valid/ready rules.
 
-Time: about 2 h. The three builds in it took us 166 s, 89 s and 86 s.
+Time: about 2 h. The three builds in it took us 92 s, 89 s and 86 s.
 
 ## Part 1: The starter
 
@@ -39,22 +39,22 @@ What does the shipped testbench do, and what does it check?
    make build
    ```
 
-   The banner estimates 1.5 to 2.5 minutes, and it took us 166 s. It ends with:
+   The banner estimates 1.5 to 2.5 minutes, and it took us 92 s. It ends with:
 
    ```text
    - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
-   - Verilator: Built from 48.405 MB sources in 393 modules, into 18.570 MB in 2536 C++ files needing 0.016 MB
-   - Verilator: Walltime 165.588 s (elab=1.076, cvt=8.226, bld=155.294); cpu 9.420 s on 2 threads; allocated 678.375 MB
+   - Verilator: Built from 48.404 MB sources in 393 modules, into 18.570 MB in 2536 C++ files needing 0.016 MB
+   - Verilator: Walltime 92.367 s (elab=0.752, cvt=5.198, bld=85.782); cpu 6.881 s on 2 threads; allocated 675.875 MB
    ========================================================================
-    built /w/labs/lab-02-a-class-testbench-without-uvm/build/sim in 166 s (42M; the 875M of generated C++ was deleted, SLIM=0 keeps it)
-    ccache:  Hits: 75 / 214 (35.05%)  Misses: 139 / 214 (64.95%)
+    built /w/labs/lab-02-a-class-testbench-without-uvm/build/sim in 92 s (42M; the 875M of generated C++ was deleted, SLIM=0 keeps it)
+    ccache:  Hits: 0 / 36 ( 0.00%)  Misses: 36 / 36 (100.0%)
    ========================================================================
     /w/labs/lab-02-a-class-testbench-without-uvm/build/sim is up to date.
    ```
 
    We ran it with the course folder mounted at `/w`, so your paths start with
    `/foss/designs/modules/dd105-a` instead. The ccache counts add up over every build in your
-   clone, Lab 01's included, and ours held other labs' builds too, so yours will differ.
+   clone, Lab 01's included. Ours started empty, so yours will differ.
 
 3. While it builds, read the files in `tb/`. Each class has one job. The generator hands its
    packets to the driver through a mailbox, and each monitor hands the packets it sees to the

@@ -3,7 +3,7 @@
 # The class testbench from Lab 02, with constrained-random packets, a level
 # tracker, a covergroup and a check on DROP_CNT:
 #
-#   make build                 build the simulator (the first build took 94 to 110 s on 2 CPUs)
+#   make build                 build the simulator (the first build took about 90 s on 2 CPUs)
 #   make run                   run router_rand_test on the golden router
 #   make cov                   merge every coverage.dat under build/runs and list the bins
 #   make check-all             router_rand_test on the golden router, B07 and B08

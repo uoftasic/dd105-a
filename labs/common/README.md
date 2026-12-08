@@ -111,23 +111,25 @@ rm -rf .ccache
 
 ## Build times
 
-Measured on the ALU environment from the course research (UVM library, one agent, scoreboard,
-covergroup), in the course image with 2 CPUs and 3 GB:
+Measured in the course image with 2 CPUs and 3 GB. The first four rows are Lab 01's ALU environment
+(UVM library, one agent, scoreboard, covergroup) on Verilator 5.054. The others were measured on an
+ALU environment from the course research, on Verilator 5.050, and weren't repeated:
 
 | Build | Time |
 |---|---|
-| cold (empty ccache) | 102 to 103 s |
+| cold (empty ccache) | 85 to 94 s |
+| cold, eight files at `-Os` | 136 s |
+| one-line testbench edit inside a task, warm ccache | 22 to 27 s |
+| one member added to a class, warm ccache | 78 to 79 s |
 | cold, Verilator's defaults (two C++ files at `-Os`) | 526 s: two g++ jobs of 2.6 GB each swap in 3 GB |
-| cold, eight files at `-Os` | 175 s |
 | one-line design edit, warm ccache | 24 to 26 s |
-| one-line testbench edit, warm ccache | 25 to 26 s |
 | nothing changed | 0.1 s |
 | a source touched but not changed | 15 s (0.6 s with `SLIM=0`) |
 | new container, clone mounted elsewhere, `build/` deleted, warm ccache | 15.5 s |
 
-At `-O0` the simulator runs about 1.4 times slower than at `-Os`: 2,000 ALU items take 1.68 s
-against 1.19 s. A run that changes only plusargs, the seed, the test or the bug starts in well under
-a second. One cold build adds about 106 MB to the ccache.
+At `-O0` Lab 01's simulator runs about 1.6 times slower than at `-Os`: 2,000 ALU items take 1.12 s
+against 0.70 s. A run that changes only plusargs, the seed, the test or the bug starts in well under
+a second. On Verilator 5.050 one cold build added about 106 MB to the ccache.
 
 ## Verdict classes
 

@@ -25,7 +25,7 @@ has the steps. In a terminal on that desktop:
 . /foss/designs/common/.designinit
 mod add dd105-a                                       # first time only
 mod dd105-a
-cd labs/lab-01-one-alu-two-testbenches && make build  # about 100 s the first time
+cd labs/lab-01-one-alu-two-testbenches && make build  # about 90 s the first time
 ```
 
 Without the desktop, from a clone of this repo, with Docker and the image:
