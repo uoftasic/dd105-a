@@ -11,8 +11,8 @@
 // this agent's sequencer, and its predictor listens to the monitor.
 //
 // The virtual interface type is written out in full (`virtual apb_if`) and
-// never through a typedef. On this simulator (5.050), a class in a package
-// that reaches an interface through a typedef'd virtual interface type reads
+// never through a typedef. On Verilator 5.050 (not 5.054), a class in a package
+// that reached an interface through a typedef'd virtual interface type read
 // 0 from every clocking-block input, forever, with no warning.
 
 package apb_pkg;

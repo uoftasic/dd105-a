@@ -49,7 +49,7 @@ and nothing in the testbench could reset it again. The table lists what we added
 | `Makefile` | `BUG_LIST`: all fifteen bugs, B15 first, because `make check` grades the first |
 
 Time: about 3 h 30 min. About 20 minutes of that is waiting for the machine, as we measured it on
-the course's 2 CPUs. The first build took 130 s, each of the three rebuilds after your edits took
+the course's 2 CPUs. The first build took 168 s, each of the three rebuilds after your edits took
 114 to 118 s, each of the two regressions about 4 minutes, and each of the three runs of
 `make check-all` about 75 s. You'll spend most of the rest writing the plan, eight assertions, two
 sequences and the report.
@@ -62,14 +62,14 @@ sequences and the report.
    make build
    ```
 
-   The banner says a cold build takes 1.5 to 2.5 minutes. Ours, with an empty ccache, took 130 s.
+   The banner says a cold build takes 1.5 to 2.5 minutes. Ours took 168 s.
    Near the end it printed Verilator's summary:
 
    ```text
-   - Verilator: Walltime 130.147 s (elab=0.929, cvt=3.622, bld=124.720); cpu 5.833 s on 2 threads; allocated 382.234 MB
+   - Verilator: Walltime 167.743 s (elab=1.203, cvt=14.174, bld=151.022); cpu 16.402 s on 2 threads; allocated 1224.035 MB
    ```
 
-   and then a line saying that it built `build/sim` in 130 s.
+   and then a line saying that it built `build/sim` in 168 s.
 
 2. While it builds, make the repository. On GitHub, create a new repository under your own
    account named `dd105-capstone`, with a README so that it starts with one commit. It can be

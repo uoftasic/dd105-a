@@ -1,7 +1,7 @@
 # DD105-A guide example: Functional coverage you can read.
 #
 # A covergroup on ALU vectors, sampled by two tests, and two small
-# covergroups that show how Verilator 5.050 counts bins. One build serves
+# covergroups that show how Verilator counts bins. One build serves
 # both tests:
 #
 #   make build                               the simulator (one UVM build)
@@ -12,7 +12,7 @@
 #
 #   make build VFLAGS=+define+CG_MEMBER BUILD_DIR=$PWD/build/member
 #                                            the covergroup that reads a class member;
-#                                            the build stops in seconds with COVERIGN
+#                                            5.050 stops in seconds with COVERIGN; 5.054 builds it
 #
 # ../README.md lists the commands and the output the guide page quotes.
 

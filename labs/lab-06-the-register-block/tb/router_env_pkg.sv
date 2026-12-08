@@ -406,7 +406,7 @@ package router_env_pkg;
   // Lab 03's coverage, as a subscriber to the scoreboard's fate_ap: cg_pkt,
   // with Lab 03's coverpoints, bins and cross. Lab 05 adds cp_len's oversize
   // bin: packets of 9 beats or more on the input, before the cut. It's
-  // written `with function sample`, because this simulator leaves out a
+  // written `with function sample`, because Verilator 5.050 left out a
   // class's covergroup whose coverpoints read a member of the class (Lab 03,
   // Part 2), and every bin of a crossed coverpoint is written out by name,
   // because an array of bins on a coverpoint in a cross becomes a single bin

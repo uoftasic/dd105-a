@@ -172,9 +172,10 @@ driver's lines is left out):
 
 The directed sequence never calls `randomize()`. It sets `op`, `A` and `B` by hand between
 `start_item()` and `finish_item()`, which is the simplest way to send exactly the item you mean.
-On this simulator, `randomize() with { ... }` fails when its inline constraint rules out the entry
-that a `dist` picked, and setting the fields by hand is also how the course avoids those failures
-(see [Constrained random on Verilator](constrained-random-on-verilator.md)).
+On Verilator 5.050, `randomize() with { ... }` failed when its inline constraint ruled out the
+entry that a `dist` picked, and setting the fields by hand is also how the course avoided those
+failures. Verilator 5.054 doesn't fail there, and setting the fields by hand works on both (see
+[Constrained random on Verilator](constrained-random-on-verilator.md)).
 
 A test starts sequences too. Lab 04's base test writes a register by starting a one-item sequence
 on the APB agent's sequencer:
@@ -208,7 +209,7 @@ driver drives straight away. Waiting for an edge after getting the item puts eve
 the start of a time step. Lab 01's driver calls `try_next_item()` instead of `get_next_item()`,
 and it too asks for the item before it waits for the edge.
 
-Drive through the clocking block too, as every driver on this page does. On Verilator 5.050,
+Drive through the clocking block too, as every driver on this page does. On Verilator 5.054,
 a module-level task that does `x <= 1; @(posedge clk); x <= 0;` loses some of its assignments when
 it's called in a `repeat` loop. Class drivers kept every assignment in every shape that the course
 tried. Use the clocking block anyway, because it gave the right result in every shape, and it
@@ -246,9 +247,10 @@ doesn't depend on the order in which Verilator commits two nonblocking assignmen
    <details>
    <summary>Answer</summary>
 
-   No. `router_pkt` has a `dist` on `kind`, and on this simulator an inline constraint that rules
-   out the entry that the `dist` picked makes the call fail. `len == n` rules out two of the three
-   kinds. So `close_holes()` makes its fill packets by hand with `router_pkt::make()`, and it sends
+   No. `router_pkt` has a `dist` on `kind`, and on Verilator 5.050 an inline constraint that ruled
+   out the entry that the `dist` picked made the call fail. `len == n` rules out two of the three
+   kinds. Verilator 5.054 doesn't fail there, but a packet made by hand is the one you meant on
+   both. So `close_holes()` makes its fill packets by hand with `router_pkt::make()`, and it sends
    each one with Lab 04's `router_one_seq`, a sequence that only calls `start_item()` and
    `finish_item()`.
 

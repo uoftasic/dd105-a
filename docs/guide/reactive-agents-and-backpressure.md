@@ -172,7 +172,7 @@ of the figure show. The values 9, 10 and 11 came up about twice as often as the 
 281 times out of 2,000 on seed 1, and 234, 235 and 260 on seed 2, where a uniform choice would
 give about 154 each). With `$urandom_range(12)` in place of `randomize()`, every value from 0 to
 12 came up between 137 and 180 times. The standard says that each value the constraint
-`delay <= 12` allows is equally likely, but Verilator 5.050's solver didn't pick them equally
+`delay <= 12` allows is equally likely, but Verilator 5.054's solver didn't pick them equally
 often. As in Lab 03, you can't rely on a constraint for how often each value comes out, so count
 what the stimulus actually produced. Lab 05's `out_ready_item` uses `randcase` in
 `pre_randomize()` to pick the range a delay comes from (0, 1 to 3, or 4 to 12), and leaves only

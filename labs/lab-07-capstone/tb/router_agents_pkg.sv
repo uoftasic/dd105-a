@@ -39,9 +39,9 @@
 // did in Lab 06.
 //
 // Every virtual interface is written out in full (`virtual stream_src_if`),
-// never through a typedef: on this simulator (5.050) a class in a package that
-// reaches an interface through a typedef reads 0 from every clocking-block
-// input, with no warning (labs/ref/README.md has the probe).
+// never through a typedef: on Verilator 5.050 a class in a package that
+// reached an interface through a typedef read 0 from every clocking-block
+// input, with no warning; 5.054 doesn't (labs/ref/README.md has the probe).
 //
 // Every driver waits for a clock edge, @(vif.cb), before its first drive of an
 // item. A drive issued in the same time step as an edge but after the

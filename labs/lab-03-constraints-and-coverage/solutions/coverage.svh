@@ -11,10 +11,10 @@
 
 class router_coverage;
 
-  // The covergroup takes its values as arguments of sample(). This simulator
-  // doesn't support a covergroup in a class whose coverpoints read a member
-  // of the class (coverpoint f.len): it warns COVERIGN and leaves the
-  // covergroup out, and uvm.mk's build stops on that warning.
+  // The covergroup takes its values as arguments of sample(). Verilator 5.050
+  // didn't support a covergroup in a class whose coverpoints read a member
+  // of the class (coverpoint f.len): it warned COVERIGN and left the
+  // covergroup out, and uvm.mk's build stopped on that warning. 5.054 builds it.
   //
   // Every bin of a crossed coverpoint is written out by name: an array of
   // bins (bins low[] = {[1:7]}) on a coverpoint in a cross becomes a single

@@ -284,7 +284,8 @@ course's `make run` reads the log as well as the exit status. It reported that r
   that its testbench top module ([UVM Testbench Top](https://www.chipverify.com/uvm/uvm-testbench-top))
   never drives reset, which only the last page fixes. Its coverage collector
   ([UVM Subscriber](https://www.chipverify.com/uvm/uvm-subscriber)) has coverpoints that read a
-  class member, so Verilator 5.050 drops the whole covergroup with a `COVERIGN` warning (see
+  class member. Verilator 5.050 drops the whole covergroup with a `COVERIGN` warning, and 5.054
+  builds it, though we haven't checked its counts (see
   [Functional coverage you can read](functional-coverage-you-can-read.md)).
 - [UVM Phases](https://www.chipverify.com/uvm/uvm-phases) and
   [UVM Objection](https://www.chipverify.com/uvm/uvm-objection) cover every phase, including the

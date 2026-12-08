@@ -11,7 +11,7 @@ DD104's rule applies here too: a grader that says PASS when it did nothing is wo
 DD104 shipped one, and it told a student `3 of 3 ALU bugs caught` about a testbench that raised
 `NameError` on every core.
 
-A UVM run on Verilator 5.050 can fail quietly in more ways than a cocotb test can. UVM_ERROR and
+A UVM run on Verilator 5.054 can fail quietly in more ways than a cocotb test can. UVM_ERROR and
 UVM_FATAL both end with exit status 0, a missing solver makes every `randomize()` return 0 while the
 run still passes, and a null handle in a scoreboard's mismatch path crashes only on a broken design.
 `../verdict.py` is the one place that tells a check that fired from a run that broke. This folder
@@ -28,7 +28,7 @@ proves it still does.
 | `alu/tb/st_sva.sv` | an assertion bound to the ALU; the only check on the zero flag, so bug B02 can only be caught by an assertion |
 | `alu/cheat/st_cheat_test.sv` | a test that reads `+BUG` and `st_bug_pkg::bug_id`; never compiled |
 | `alu/broken/st_syntax_error.sv` | a file that does not compile |
-| `nba/nba_repro.sv` | the Verilator 5.050 nonblocking-assignment trap: a module task in a loop loses it, three class and interface shapes don't. Built on its own. |
+| `nba/nba_repro.sv` | the Verilator 5.054 nonblocking-assignment trap: a module task in a loop loses it, three class and interface shapes don't. Built on its own. |
 | `logs/<scenario>/` | `run.log` and `exit_status` from a real run of each scenario, recorded in `asic-edu/gui-rig:2026.08` |
 
 ## The fixtures

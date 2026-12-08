@@ -126,7 +126,7 @@ WHY = {
                "VERILATOR_SOLVER=\"yices-smt2 --incremental\"."),
     "randomize": ("randomize() failed during the run (UNSATCONSTR or RNDFLD), so the stimulus "
                   "was not what the test asked for. Check its return value, and see the "
-                  "course's list of constraints Verilator 5.050 gets wrong."),
+                  "course's page on constrained random on Verilator."),
     "fatal-user": ("UVM_FATAL is how a testbench says it cannot go on: no virtual interface in "
                    "config_db, randomize() failed, a missing configuration. It is not a check. "
                    "If you meant it as one, report a wrong answer with `uvm_error, so the run "

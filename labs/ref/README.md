@@ -149,11 +149,13 @@ The course's list of Verilator 5.050 limits shaped the stimulus and the checks: 
 `UVM_ERROR` into a failing exit status, coverpoints are written `with function sample`, the
 Makefile raises the error limit for the assertions, and the register model uses no back door. Four
 more turned up while this environment was written. Each has a probe in `probes/` (`bash run.sh`
-there, in the course image, builds and runs all four), and the output below is from that script.
+there, in the course image, builds and runs all four), and the output below is from that script on
+Verilator 5.050.
 
 **A typedef of a virtual interface.** A class in a package that reaches an interface through
 `typedef virtual pif pif_vif;` reads 0 from every clocking-block input, at every edge, with no
 warning; the same class reading through `virtual pif` sees the right values. So the packages here write the interface types out in full.
+On Verilator 5.054 the guide's `typedef_test` reads the same values through both kinds of handle.
 
 ```
 edge 1: through virtual pif, mon_a.cycle = 1; through the typedef, mon_b.cycle = 0
@@ -185,7 +187,8 @@ __vlAnonCG_cg.cp_crossed.a 8
 __vlAnonCG_cg.cp_alone.b[0] 2
 ```
 
-So every coverpoint in a cross here has its bins written out one by one.
+So every coverpoint in a cross here has its bins written out one by one. On Verilator 5.054 the
+guide's coverage example gets four bins from `bins w[] = {[0:3]}` on a crossed coverpoint.
 
 **`dist` with named constants.** `dist` gets the distribution wrong when its values are enum names
 or localparams, and right when they are literals. With weights 20/50/20/10 on a selector, 1,000
@@ -199,7 +202,8 @@ randcase:                182 526 184 108
 ```
 
 So the packet length kind and the sink's delay range are drawn with `randcase` in
-`pre_randomize()`, and the solver picks the length and delay from the chosen range.
+`pre_randomize()`, and the solver picks the length and delay from the chosen range. On Verilator
+5.054 the guide's `cr_dist_test` gets weights written with enum names right.
 
 ## Files
 

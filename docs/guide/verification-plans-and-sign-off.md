@@ -120,9 +120,10 @@ printed
 ```
 
 with only the seven bins of `x_fate_level` still empty, which meets that target.
-(Verilator 5.050 also works out the percentage differently from the standard. It divides the bins
+(Verilator 5.050 also worked out the percentage differently from the standard. It divided the bins
 hit by all the bins, crosses included, where the standard's formula averages the coverpoints and
-crosses, as Lab 03, Part 2 shows. That's one more reason to read the bins rather than the total.)
+crosses, as Lab 03, Part 2 shows. Verilator 5.054 averages them as the standard does. Either way,
+read the bins rather than the total.)
 
 You can check the plan and the coverage against each other. In Lab 07 you'll find the reset and
 saturation rows empty twice, once in Part 2 by reading the sequences and once in Part 3 by
@@ -226,7 +227,7 @@ through the lab.
 - [Sign-Off Criteria](https://chipverify.com/verification/sign-off-criteria): the gates an
   industrial project clears before sign-off, of which Lab 07's criteria are a small version. Its
   first gate is code coverage, which this course's builds don't collect (they collect covergroup
-  coverage only), and its functional-coverage gate is a percentage, so on Verilator 5.050 count
-  the bins in `coverage.dat` instead, from the list that `make cov` prints.
+  coverage only), and its functional-coverage gate is a percentage, which doesn't say which bins
+  are empty, so count the bins in `coverage.dat` instead, from the list that `make cov` prints.
 
 Next: [Writing the verification report](../guide/writing-the-verification-report.md).

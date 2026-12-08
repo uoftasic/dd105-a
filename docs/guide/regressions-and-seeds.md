@@ -22,14 +22,14 @@ The example's `random_test` forks two threads in its run phase. Thread A draws f
 
 ```text
 UVM_INFO guide-examples/regressions-and-seeds/seeds_tb.sv(143) @ 1000: uvm_test_top [RANDOM] thread A: 0bbddfb0 daff8fa1 bfb2d373 4a0f49df
-UVM_INFO guide-examples/regressions-and-seeds/seeds_tb.sv(144) @ 1000: uvm_test_top [RANDOM] thread B: b0011fed 80a529cd c8e18eaf d407ae8b
+UVM_INFO guide-examples/regressions-and-seeds/seeds_tb.sv(144) @ 1000: uvm_test_top [RANDOM] thread B: 28c494b5 1c8dcebc de813f7d 28ad5ea1
 ```
 
 On seed 1 again it printed the same eight values, and on seed 2 it printed eight different ones:
 
 ```text
 UVM_INFO guide-examples/regressions-and-seeds/seeds_tb.sv(143) @ 1000: uvm_test_top [RANDOM] thread A: 6d5ed04a 79212f85 cac574d1 3eae46dd
-UVM_INFO guide-examples/regressions-and-seeds/seeds_tb.sv(144) @ 1000: uvm_test_top [RANDOM] thread B: b1403e12 ca4b19dc 91ea6ece 9a0aa6d2
+UVM_INFO guide-examples/regressions-and-seeds/seeds_tb.sv(144) @ 1000: uvm_test_top [RANDOM] thread B: f3618a0f 132d9d40 7b90d96b a1568694
 ```
 
 Given the same simulator, the same plusargs and the same seed, every random choice in every thread
@@ -37,7 +37,7 @@ comes out the same, so you can repeat a run that failed exactly. `make run SEED=
 and puts the run in a folder named after the seed, `build/runs/<test>-s7`. `SEED=random` picks a
 seed for you and names the folder after it in the same way. When we ran
 `make run UVM_TESTNAME=count_test SEED=random`, the run went into
-`build/runs/count_test-s16616597`, so you can run that seed again by giving its number to `SEED=`.
+`build/runs/count_test-s801677243`, so you can run that seed again by giving its number to `SEED=`.
 
 ## One more random call
 
@@ -47,23 +47,25 @@ draws:
 
 | Plusarg | What thread A does first | Thread A's values | Thread B's values |
 |---|---|---|---|
-| none | nothing | `0bbddfb0 daff8fa1 bfb2d373 4a0f49df` | `b0011fed 80a529cd c8e18eaf d407ae8b` |
-| `+EXTRA_DRAW` | one more `$urandom` | `daff8fa1 bfb2d373 4a0f49df 5f2fa507` | `2be22380 36bdaeeb b33e045a 78e0e61e` |
-| `+EXTRA_NEW` | `new()` of a plain class with a `rand` member | `0bbddfb0 daff8fa1 bfb2d373 4a0f49df` | `b0011fed 80a529cd c8e18eaf d407ae8b` |
-| `+EXTRA_SEQ` | `type_id::create()` of an empty UVM sequence | `03c400f3 7d776947 f2c8eda9 d78d5d6e` | `cca11dc6 fee8bd5a b5a1ea57 fd5d592f` |
+| none | nothing | `0bbddfb0 daff8fa1 bfb2d373 4a0f49df` | `28c494b5 1c8dcebc de813f7d 28ad5ea1` |
+| `+EXTRA_DRAW` | one more `$urandom` | `daff8fa1 bfb2d373 4a0f49df 5f2fa507` | `28c494b5 1c8dcebc de813f7d 28ad5ea1` |
+| `+EXTRA_NEW` | `new()` of a plain class with a `rand` member | `0bbddfb0 daff8fa1 bfb2d373 4a0f49df` | `28c494b5 1c8dcebc de813f7d 28ad5ea1` |
+| `+EXTRA_SEQ` | `type_id::create()` of an empty UVM sequence | `03c400f3 7d776947 f2c8eda9 d78d5d6e` | `28c494b5 1c8dcebc de813f7d 28ad5ea1` |
 | `+EXTRA_START` | `type_id::create()` of that sequence, then `start()` | `e1b55258 15eacca0 ec923ff4 eb3f888a` | `291de991 9e00215f 4e3d822b 6575033c` |
 
 The extra draw moved thread A along by one value, as you'd expect, so A's first three values are
-the original's second to fourth. It also changed all four of thread B's values, although B's code
-is the same and B draws a nanosecond after A has finished. Making a UVM sequence changed every value
-in both threads, and starting it as well changed them again. A plain `new()` changed nothing. (The
-SystemVerilog standard says otherwise on two points. Under the standard each thread has its own
-generator, so B's values shouldn't have moved, and `new()` seeds the new object's generator from
-its thread's, so A's should have. The table shows what Verilator 5.050 does, and that is the
-simulator your runs use.)
+the original's second to fourth, and thread B's values stayed the same. Making a UVM sequence
+changed every value in thread A and none in B. Starting it as well changed every value in both
+threads, although B's code is the same and B draws a nanosecond after A has finished. A plain
+`new()` changed nothing. (The SystemVerilog standard says otherwise on two points. Under the
+standard each thread has its own generator, so B's values shouldn't have moved when A started a
+sequence, and `new()` seeds the new object's generator from its thread's, so A's should have. The
+table shows what Verilator 5.054 does, and that is the simulator your runs use. Verilator 5.050
+changed B's values in every row except `+EXTRA_NEW`.)
 
-On this simulator, then, one more random call or one more sequence anywhere in a test can change
-the random choices made after it, in other threads as well as in its own.
+On this simulator, then, one more random call changes the random choices made after it in its own
+thread, and one more sequence started anywhere in a test can change them in other threads as
+well.
 
 You'll be asked about this in Lab 06, Part 1. It is also why Lab 07 starts its new sequence,
 `router_lab07_vseq`, last in `router_test`. When we left that sequence out, Lab 07's `router_test`
@@ -172,7 +174,7 @@ needs a rebuild.
    <details>
    <summary>Answer</summary>
 
-   You can't tell. On Verilator 5.050 one extra random call changes the values drawn after it,
+   You can't tell. On Verilator 5.054 one extra random call changes the values drawn after it,
    so seed 4 is now a different run with different stimulus, and it may simply no longer reach the
    bug. Run yesterday's commit on seed 4 to confirm the failure, then turn it into a directed step
    that fails whatever the seed.

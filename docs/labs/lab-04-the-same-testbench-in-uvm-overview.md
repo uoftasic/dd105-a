@@ -32,7 +32,7 @@ Package: [`labs/lab-04-the-same-testbench-in-uvm/`](https://github.com/uoftasic/
   | After Part 3 | | |
   | After Part 4 | | |
 
-Time: about 2 h 30 min. On the course's 2 CPUs the first build took us 116 s, and the rebuilds
+Time: about 2 h 30 min. On the course's 2 CPUs the first build took us 137 s, and the rebuilds
 after each part's edits took 30 s and 31 s in Part 2, 105 s and 32 s in Part 3, and 105 s in
 Part 4.
 
@@ -47,18 +47,19 @@ Does the port do what the Lab 03 testbench did, and which of this lab's bugs doe
    make build
    ```
 
-   The banner says a cold build takes 1.5 to 2.5 minutes on 2 CPUs, and ours took 116 s. It ends
+   The banner says a cold build takes 1.5 to 2.5 minutes on 2 CPUs, and ours took 137 s. It ends
    with:
 
    ```text
-   - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
-   - Verilator: Built from 48.745 MB sources in 415 modules, into 26.168 MB in 2960 C++ files needing 156.586 MB
-   - Verilator: Walltime 116.774 s (elab=0.822, cvt=3.289, bld=111.863); cpu 5.279 s on 2 threads; allocated 339.555 MB
+   - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+   - Verilator: Built from 48.746 MB sources in 415 modules, into 21.271 MB in 2957 C++ files needing 0.016 MB
+   - Verilator: Walltime 136.229 s (elab=0.987, cvt=9.206, bld=124.763); cpu 11.314 s on 2 threads; allocated 874.875 MB
    ```
 
-   and then a line saying it built `build/sim` in 116 s, and a ccache line. Our ccache was empty
-   (`Hits: 0 / 38`). Yours already holds the builds of Labs 01 to 03, so the counts on your ccache
-   line will be higher. Write your build time in your table.
+   and then a line saying it built `build/sim` in 137 s, and a ccache line. Ours said
+   `Hits: 115 / 360`, because our ccache already held other builds. Yours holds the builds of
+   Labs 01 to 03, so the counts on your ccache line will differ. Write your build time in your
+   table.
 
 2. While it builds, open the files in `tb/`. Apart from the top module, `router_tb_top.sv`, every
    piece of the Lab 03 testbench is in one of these four files, and most of its classes are now UVM
@@ -400,12 +401,13 @@ makes them or the driver that sends them?
 
 2. Do the first Part 4 TODO: write `router_noroute_pkt`, which extends `router_pkt` and sends one
    packet in four to a disabled route. Give it its own constraint named `c_dst`. A constraint with
-   the same name as one in the parent class replaces the parent's, and Verilator 5.050 does that
+   the same name as one in the parent class replaces the parent's, and Verilator 5.054 does that
    as the standard says. Decide which packets go to a disabled route with a non-random bit that
-   `pre_randomize()` sets with `$urandom_range`, not with a `dist`. On this simulator a `dist`
-   draws its value first, and `randomize()` fails when another constraint rules that value out
+   `pre_randomize()` sets with `$urandom_range`, not with a `dist`. On Verilator 5.050 a `dist`
+   drew its value first, and `randomize()` failed when another constraint ruled that value out
    (Lab 03, Part 3, line 3 of the experiments, and
-   [Constrained random on Verilator](../guide/constrained-random-on-verilator.md)). Every routing
+   [Constrained random on Verilator](../guide/constrained-random-on-verilator.md)). On 5.054 that
+   call doesn't fail, and the non-random bit works on both. Every routing
    table that `random_routes()` writes has at least one disabled route, so the constraint can
    always be met.
 

@@ -88,7 +88,7 @@ with a reset, and the model expects `in_ready` low after it.
 
 These came up while writing the testbenches, in the course image (Verilator 5.050):
 
-- `--trace-fst` doesn't build: Verilator's FST writer includes `lz4.h`, and the image has only the
+- `--trace-fst` didn't build: Verilator's FST writer includes `lz4.h`, and the image had only the
   lz4 runtime library (`liblz4.so.1`), no header. The makefile traces VCD with `--trace` and
   converts it with `vcd2fst`.
 - Two nonblocking assignments to the same signal in the same time step, from two statements

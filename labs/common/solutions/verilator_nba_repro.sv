@@ -1,6 +1,6 @@
 // File: verilator_nba_repro.sv
 //
-// On Verilator 5.050, two nonblocking assignments to one signal in the same
+// On Verilator 5.050 and 5.054, two nonblocking assignments to one signal in the same
 // time step are committed in source order, not in the order they ran, when a
 // timing control separates the two statements. xfer() raises a, waits for an edge
 // and lowers it, the way a module-level driver task in a directed testbench does.

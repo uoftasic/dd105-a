@@ -4,10 +4,10 @@ DD105-A: functional coverage you can read.
     make cov          every coverage.dat under build/runs, merged and reported
     (make regress     ends with the same report for the runs it just did)
 
-On Verilator 5.050 the percentages a covergroup reports for itself do not
-follow the standard's formula (crosses, ignore_bins and option.weight all
-change it), and type-level get_coverage() returns 0. The per-bin hit counts in
-coverage.dat are right. So this report merges the coverage.dat files with
+On Verilator 5.050 the percentages a covergroup reported for itself did not
+follow the standard's formula, and type-level get_coverage() returned 0;
+5.054 followed it in the guide's example. The per-bin hit counts in
+coverage.dat are right on both. So this report merges the coverage.dat files with
 verilator_coverage and lists every covergroup bin with its count, empty bins
 first: an empty bin is a question about your stimulus.
 """

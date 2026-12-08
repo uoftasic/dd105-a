@@ -34,8 +34,8 @@ Package: [`labs/lab-03-constraints-and-coverage/`](https://github.com/uoftasic/d
   cd labs/lab-03-constraints-and-coverage
   ```
 
-Time: about 1 h 30 min. On 2 CPUs, the lab's five builds took us 107 s (the first), 4 s (the one
-that stops in Part 2), 100 s, 89 s and 89 s, and `make traps` took 9 s.
+Time: about 1 h 30 min. On 2 CPUs, the lab's five builds took us 168 s (the first), 4 s (the one
+in Part 2 that Verilator 5.050 stopped), 100 s, 89 s and 89 s, and `make traps` took 9 s.
 
 ## Part 1: The testbench you start from
 
@@ -47,23 +47,23 @@ What does the starting testbench check, and does it catch this lab's two bugs?
    make build
    ```
 
-   With an empty ccache it took us 107 s (our other cold builds of this package took 94 to
-   110 s), and it ends with:
+   It took us 168 s (our other cold builds of this package took 94 to 110 s), and it ends with:
 
    ```text
-   - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
-   - Verilator: Built from 48.441 MB sources in 400 modules, into 23.435 MB in 2578 C++ files needing 82.126 MB
-   - Verilator: Walltime 106.553 s (elab=0.708, cvt=2.588, bld=102.550); cpu 4.308 s on 2 threads; allocated 314.551 MB
+   - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+   - Verilator: Built from 48.442 MB sources in 400 modules, into 18.794 MB in 2575 C++ files needing 0.016 MB
+   - Verilator: Walltime 167.591 s (elab=1.198, cvt=10.935, bld=154.263); cpu 11.021 s on 2 threads; allocated 685.375 MB
    ========================================================================
-    built /w/labs/lab-03-constraints-and-coverage/build/sim in 107 s (49M; the 905M of generated C++ was deleted, SLIM=0 keeps it)
-    ccache:  Hits: 0 / 36 ( 0.00%)  Misses: 36 / 36 (100.0%)
+    built /w/labs/lab-03-constraints-and-coverage/build/sim in 168 s (43M; the 880M of generated C++ was deleted, SLIM=0 keeps it)
+    ccache:  Hits: 95 / 286 (33.22%)  Misses: 191 / 286 (66.78%)
    ========================================================================
     /w/labs/lab-03-constraints-and-coverage/build/sim is up to date.
    ```
 
    We ran it with the course folder mounted at `/w`; your paths start with
    `/foss/designs/modules/dd105-a` instead. The ccache counts add up over every build in your
-   clone, and yours already include the builds of Labs 01 and 02, so they'll be higher than ours.
+   clone, so yours include the builds of Labs 01 and 02. Ours included builds of other labs, so
+   the two won't match.
 
 2. While it builds, read the files in `tb/`. Most of them are Lab 02's:
 
@@ -202,19 +202,21 @@ What does `router_rand_test` send the router, and which fates and levels does it
    make build
    ```
 
-   It stops after about 4 s with these two lines, and then prints them again under
-   `BUILD FAILED after 4 s`, with the source line they point at:
+   On Verilator 5.050 the build stopped after about 4 s with these two lines, and then printed
+   them again under `BUILD FAILED after 4 s`, with the source line they point at:
 
    ```text
    %Warning-COVERIGN: labs/lab-03-constraints-and-coverage/tb/coverage.svh:16:24: Unsupported: 'covergroup' coverpoint referencing enclosing class member; ignoring covergroup '__vlAnonCG_cg_pkt'
    %Error: Exiting due to 1 warning(s)
    ```
 
-   with your own line and column. Verilator 5.050 doesn't support a coverpoint that reads a member
-   of the class the covergroup is in, and, as the warning says, it ignores the whole covergroup
-   instead. The course's build stops on any warning that it hasn't been told to ignore. If it
-   didn't, the build would finish without the covergroup, and you'd only find out from a coverage
-   report with no bins in it.
+   Verilator 5.050 didn't support a coverpoint that reads a member of the class the covergroup is
+   in, and, as the warning says, it ignored the whole covergroup instead. The course's build stops
+   on any warning that it hasn't been told to ignore. If it didn't, the build would have finished
+   without the covergroup, and you'd only have found out from a coverage report with no bins in
+   it. Verilator 5.054 builds this form without the warning, so your build finishes. We haven't
+   checked how 5.054 samples it, so the lab still uses the form in the next step, which works on
+   both.
 
 4. Rewrite it so the values arrive as arguments of `sample()`:
 

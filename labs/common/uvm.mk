@@ -75,7 +75,13 @@ TRACE_PKGS ?= 0
 BUILD_DIR ?= $(LAB_DIR)/build
 PYTHON    ?= python3
 VERILATOR ?= verilator
-UVM_HOME  ?= $(REPO_ROOT)/third_party/uvm/src
+# The course image sets UVM_HOME in every shell to the UVM that Verilator
+# 5.054 packs, which has no uvm_pkg.sv. The labs build against the course's
+# copy whatever the environment says; UVM_HOME=<dir> on the make command line
+# still picks another.
+ifneq ($(origin UVM_HOME),command line)
+  UVM_HOME := $(REPO_ROOT)/third_party/uvm/src
+endif
 DD105_UVM := $(COMMON)/uvm
 
 OBJ_DIR   := $(BUILD_DIR)/obj
@@ -94,7 +100,7 @@ endif
 # Without a solver, every constrained randomize() returns 0 and the run still
 # passes. Every run gets this in its environment. The build bakes it into the
 # simulator too, as the default for a run started by hand, but not the way
-# Verilator 5.050 does it: from VERILATOR_SOLVER it writes the default as
+# Verilator 5.054 does it: from VERILATOR_SOLVER it writes the default as
 # "yices-smt2\ --incremental", which no shell can run. So the build runs
 # Verilator without the variable and passes the define itself (VL_SOLVER).
 VERILATOR_SOLVER := yices-smt2 --incremental
@@ -122,8 +128,8 @@ DD105_REL := $(call fromroot,$(DD105_UVM))
 VL_WNO := -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-SYMRSVDWORD -Wno-CASTCONST \
           -Wno-IMPLICITSTATIC
 
-# Waves: the image's Verilator can't build --trace-fst (its FST writer needs
-# lz4.h, which the image doesn't ship), so the simulator writes VCD and
+# Waves: the 2026.08 image couldn't build --trace-fst (its FST writer needs
+# lz4.h, which that image didn't ship), so the simulator writes VCD and
 # `make waves` converts it to FST with vcd2fst, from GTKWave.
 # dd105_trace.vlt leaves every package out of the waves (TRACE_PKGS=1 puts
 # them back): the UVM library's statics, and the variable that says which bug

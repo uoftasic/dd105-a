@@ -1,7 +1,6 @@
 # Functional coverage you can read
 
-This page answers: *how do I find out what my random stimulus actually reached, on a simulator
-whose coverage percentage doesn't follow the standard?*
+This page answers: *how do I find out what my random stimulus actually reached?*
 
 In DD104, functional coverage was a list of questions that you kept yourself (have I run `SUB`
 with two different operands? have I taken a backward branch?), and you could answer each of them
@@ -13,11 +12,12 @@ you write one for the router's packets. `router_rand_test` passes there and catc
 the two bugs planted in that lab's router, and your covergroup shows you two holes in the test's
 stimulus, which is where those bugs are.
 
-On Verilator 5.050 the count in each bin is right, but the percentage is worked out with a
-different formula from the standard's, `get_coverage()` returns 0, an array of bins on a
-coverpoint that's in a cross becomes a single bin, and `ignore_bins` still count as bins. This
-page shows the form of covergroup in a class that Verilator 5.050 supports, where its counts are
-written, and how to read them. The example,
+Verilator 5.050 counted each bin right, but it worked out the percentage with a different
+formula from the standard's, its `get_coverage()` returned 0, an array of bins on a coverpoint
+that's in a cross became a single bin, and `ignore_bins` still counted as bins. Verilator 5.054
+does all four as the standard says, but `make cov` still lists an `ignore_bins` set as a bin of
+its own. This page shows the form of covergroup in a class that both versions support, where its
+counts are written, and how to read them. The example,
 [`guide-examples/functional-coverage-you-can-read/`](https://github.com/uoftasic/dd105-a/tree/main/guide-examples/functional-coverage-you-can-read),
 samples random ALU vectors.
 
@@ -62,19 +62,19 @@ The covergroup takes its values as arguments of `sample()`, and whoever calls `s
 them in. Most examples of a covergroup in a class are written another way, with coverpoints that
 read a member of the class, as in `coverpoint v.op`, and a call to `sample()` with no arguments.
 Verilator 5.050 doesn't support that form. The example's `CG_MEMBER` build writes `cg_alu` that
-way, and Verilator prints a warning for it and stops:
+way, and Verilator 5.050 printed a warning for it and stopped:
 
 ```text
 %Warning-COVERIGN: guide-examples/functional-coverage-you-can-read/cov_pkg.sv:48:25: Unsupported: 'covergroup' coverpoint referencing enclosing class member; ignoring covergroup '__vlAnonCG_cg_alu'
 %Error: Exiting due to 1 warning(s)
 ```
 
-Verilator ignores the whole covergroup. The course's build stops on any warning that it hasn't
-been told to ignore, so this build stopped after 4 s, and you find out from the build instead of
-from a coverage report with no bins in it. In Lab 03, Part 2 we have you write the router's
-covergroup this way first, so that you see the warning. Lab 04's coverage subscriber,
-`router_coverage`, is written in the `with function sample` form because Verilator 5.050 ignores
-the other one.
+Verilator 5.050 ignored the whole covergroup. The course's build stops on any warning that it
+hasn't been told to ignore, so this build stopped after 4 s, and you find out from the build
+instead of from a coverage report with no bins in it. Verilator 5.054 builds the same file with no
+warning, but we haven't checked what its covergroup counts. In Lab 03, Part 2 we have you write the
+router's covergroup this way first, so that you see the warning. Lab 04's coverage subscriber,
+`router_coverage`, is written in the `with function sample` form, which works on both versions.
 
 ## coverage.dat and make cov
 
@@ -86,32 +86,31 @@ and it writes every bin with its count to `build/coverage/bins.txt`. Here is wha
 one run of `cov_plain_test`, which samples 300 vectors with `A` and `B` uniformly random:
 
 ```text
- verilator_coverage: covergroup : 82.9% (34/41)
+ verilator_coverage: covergroup :  97.2% (43/47)
 ------------------------------------------------------------------------
- 41 covergroup bins, 34 hit at least once:
-  __vlAnonCG_cg_alu.cp_a                          3 of 3    bins hit
-  __vlAnonCG_cg_alu.cp_eq                         2 of 2    bins hit
-  __vlAnonCG_cg_alu.cp_op                         6 of 6    bins hit
-  __vlAnonCG_cg_alu.x_op_eq                       8 of 12   bins hit
-  __vlAnonCG_cg_arr.cp_alone                      4 of 4    bins hit
-  __vlAnonCG_cg_arr.cp_crossed                    1 of 1    bins hit
-  __vlAnonCG_cg_arr.cp_half                       2 of 2    bins hit
-  __vlAnonCG_cg_arr.x_w_half                      2 of 2    bins hit
-  __vlAnonCG_cg_ign.cp_op                         6 of 9    bins hit
+ 48 covergroup bins, 43 hit at least once:
+  cov_pkg::alu_cov::cg_alu.cp_a                   3 of 3    bins hit
+  cov_pkg::alu_cov::cg_alu.cp_eq                  2 of 2    bins hit
+  cov_pkg::alu_cov::cg_alu.cp_op                  6 of 6    bins hit
+  cov_pkg::alu_cov::cg_alu.x_op_eq                8 of 12   bins hit
+  cov_pkg::alu_cov::cg_arr.cp_alone               4 of 4    bins hit
+  cov_pkg::alu_cov::cg_arr.cp_crossed             4 of 4    bins hit
+  cov_pkg::alu_cov::cg_arr.cp_half                2 of 2    bins hit
+  cov_pkg::alu_cov::cg_arr.x_w_half               8 of 8    bins hit
+  cov_pkg::alu_cov::cg_ign.cp_op                  6 of 7    bins hit
 ------------------------------------------------------------------------
- 7 bins never hit:
-    __vlAnonCG_cg_alu.x_op_eq.add_x_equal
-    __vlAnonCG_cg_alu.x_op_eq.or_op_x_equal
-    __vlAnonCG_cg_alu.x_op_eq.shl_x_equal
-    __vlAnonCG_cg_alu.x_op_eq.shr_x_equal
-    __vlAnonCG_cg_ign.cp_op.op[6]
-    __vlAnonCG_cg_ign.cp_op.op[7]
-    __vlAnonCG_cg_ign.cp_op.unused
+ 5 bins never hit:
+    cov_pkg::alu_cov::cg_alu.x_op_eq.<add,equal>
+    cov_pkg::alu_cov::cg_alu.x_op_eq.<or_op,equal>
+    cov_pkg::alu_cov::cg_alu.x_op_eq.<shl,equal>
+    cov_pkg::alu_cov::cg_alu.x_op_eq.<shr,equal>
+    cov_pkg::alu_cov::cg_ign.cp_op.unused
 ```
 
 Above the `covergroup` line, the summary also lists line, toggle and four other kinds of
 coverage, all at `0.0% ( 0/ 0)`, because the course's builds collect only covergroups.
-`__vlAnonCG_cg_alu` is the name Verilator gives the covergroup `cg_alu`.
+`cov_pkg::alu_cov::cg_alu` is the covergroup `cg_alu` in the class `alu_cov` of the package
+`cov_pkg`, and a cross bin is named after its two bins, as in `<add,equal>`.
 
 The other two covergroups in the list, `cg_arr` and `cg_ign`, are in the example to show how
 Verilator counts bins, and the next section comes back to them. In `cg_alu`, every operation and
@@ -128,22 +127,26 @@ vector in eight, every bin is hit.*
 
 ## The percentage
 
-Verilator's `82.9% (34/41)` is the number of bins hit divided by the number of bins, with every
-bin of every covergroup counted the same, crosses included. The standard works it out another
-way, and gives a covergroup the average of the coverage of its coverpoints and crosses. For
-`cg_alu` on its own, the test's report phase prints what the covergroup's two methods return:
+The standard gives a covergroup the average of the coverage of its coverpoints and crosses, and
+doesn't simply divide the bins hit by the bins. For `cg_alu` on its own, the test's report phase
+prints what the covergroup's two methods return:
 
 ```text
-[COV] cg_alu: get_inst_coverage() = 82.61, get_coverage() = 0.00
+[COV] cg_alu: get_inst_coverage() = 91.67, get_coverage() = 91.67
 ```
 
-`get_inst_coverage()` uses Verilator's formula again, because 82.61% is 19 bins hit out of
-`cg_alu`'s 23. The standard's formula would average `cp_op`, `cp_a` and `cp_eq` (100% each) with
-`x_op_eq` (8 of 12, 67%), which gives 92%. `get_coverage()`, which the standard defines as the
-coverage of the covergroup type as a whole, returned 0.
+That is the standard's formula: `cp_op`, `cp_a` and `cp_eq` (100% each) averaged with `x_op_eq`
+(8 of 12, 66.67%). Counting bins instead would give 19 hit out of `cg_alu`'s 23, 82.61%, which is
+what Verilator 5.050's `get_inst_coverage()` returned, and its `get_coverage()`, which the standard
+defines as the coverage of the covergroup type as a whole, returned 0. The test printed 100.00 for
+`cg_arr` and for `cg_ign`, and `make cov`'s `97.2%` is the average of the three covergroups
+(91.67, 100 and 100). The `(43/47)` beside it counts bins hit and bins, one fewer bin than
+`make cov`'s list of 48. Verilator 5.050 printed `82.9% (34/41)` on that line, and its percentage
+was just the bins hit over the bins, every bin of every covergroup counted the same, crosses
+included.
 
-The example's other two covergroups show two more differences, and these change the bins
-themselves:
+The example's other two covergroups show two more places where Verilator 5.050 differed from the
+standard, and these change the bins themselves:
 
 ```systemverilog
 covergroup cg_arr with function sample(int v, int w);
@@ -158,27 +161,30 @@ covergroup cg_ign with function sample(int op);
 endgroup
 ```
 
-- An array of bins on a crossed coverpoint becomes one bin. `bins v[] = {[0:3]}` gave four bins
-  on `cp_alone`, but the same array on `cp_crossed` gave a single bin, `w`, which counted all 300
-  samples, and so the cross `x_w_half` has 2 bins where the standard gives it 8. In a coverpoint
-  that's part of a cross, write every bin out by name, as Lab 03 asks you to.
-- `ignore_bins` stay in the count. The standard removes 6 and 7 from `cp_op`, which leaves 6
-  bins, all of them hit, so `cp_op` would be at 100%. Verilator keeps `op[6]` and `op[7]` as bins
-  and lists the ignored set as a bin of its own, `unused`, so `verilator_coverage` counts 6 hit
-  of 9. `get_inst_coverage()` gave a third answer, 75.00, which is 6 of 8.
+- An array of bins on a crossed coverpoint. `bins v[] = {[0:3]}` gives four bins on `cp_alone`
+  and four on `cp_crossed`, and the cross `x_w_half` has the standard's 8, all of them hit
+  above. On Verilator 5.050 the array on `cp_crossed` became a single bin, `w`, which counted all
+  300 samples, and the cross had 2 bins. Lab 03 asks you to write every bin of a crossed
+  coverpoint out by name, which gives the same bins on both versions.
+- `ignore_bins`. The standard removes 6 and 7 from `cp_op`, which leaves 6 bins, all of them hit,
+  so `cp_op` is at 100%, and that's what `get_inst_coverage()` printed. `make cov` still lists the
+  ignored set as a bin of its own, `unused`, which no sample hits, so it shows 6 hit of 7.
+  Verilator 5.050 also kept `op[6]` and `op[7]` as bins, counted 6 hit of 9, and its
+  `get_inst_coverage()` gave a third answer, 75.00.
 
-In Lab 03, Part 2 you work the same sums for the router's covergroup, and get 46.3% by Verilator's
-formula and 61% by the standard's. Twelve of that covergroup's 41 bins can't be hit by any test in
-the lab, and they count in both percentages, so neither can reach 100% however good your stimulus
-is. The counts in `coverage.dat` don't depend on either formula, so to find the holes, read the
-list of bins that were never hit at the end of `make cov`'s output, as you did above for the four
-`equal` bins.
+In Lab 03, Part 2 you work the same sums for the router's covergroup. On Verilator 5.050 they
+came to 46.3% by Verilator's formula and 61% by the standard's. Twelve of that covergroup's 41
+bins can't be hit by any test in the lab, and they count in both percentages, so neither can
+reach 100% however good your stimulus is. The counts in `coverage.dat` don't depend on either
+formula, so to find the holes, read the list of bins that were never hit at the end of
+`make cov`'s output, as you did above for the four `equal` bins.
 
 ## Three kinds of empty bin
 
 A bin can be empty for one of three reasons. Some bins can't be hit by any test, because the
-specification rules them out. `op[6]` and `op[7]` above are two of them, since SimProc's ALU has
-only the six operations 0 to 5. The router's `full_x_low` in Lab 03 is another, since the router
+specification rules them out. Bins for the values 6 and 7 of `cg_ign`'s `cp_op` would be two of
+them, since SimProc's ALU has only the six operations 0 to 5, and that's why the example puts
+those values in `ignore_bins`. The router's `full_x_low` in Lab 03 is another, since the router
 drops a packet as FULL only when the output its route names holds more than 8 beats. Some bins can
 be hit, but not by the testbench you have, because of how it was built. Lab 03's tracker takes
 output 1's level as 0, for example, so `out1_x_low` stays empty until you fix that in Lab 04. The
@@ -189,13 +195,14 @@ three groups, and both of the lab's planted bugs are in bins of the third.
 ## Check yourself
 
 1. A coverpoint `cp_kind` has `bins k[] = {[0:3]}` and is crossed with a coverpoint that has two
-   bins. How many bins does the cross have on Verilator 5.050, and what do you change?
+   bins. How many bins does the cross have on Verilator 5.054, and how many did it have on 5.050?
 
    <details>
    <summary>Answer</summary>
 
-   Two, because `k[]` becomes a single bin on a crossed coverpoint. Write the four bins out by
-   name (`bins k0 = {0}; bins k1 = {1};` and so on), and the cross then has 4 × 2 = 8.
+   Eight on 5.054, 4 × 2 as the standard says. Two on 5.050, because `k[]` became a single bin on
+   a crossed coverpoint. Written out by name (`bins k0 = {0}; bins k1 = {1};` and so on), the four
+   bins give a cross of 8 on both.
 
    </details>
 
@@ -204,21 +211,21 @@ three groups, and both of the lab's planted bugs are in bins of the third.
    <details>
    <summary>Answer</summary>
 
-   Not necessarily. In the example's `cov_biased_test` run, all 23 of `cg_alu`'s bins were hit,
-   and `get_coverage()` still returned 0. Read the counts from `make cov` instead.
+   On Verilator 5.050 you can't tell. In the example's `cov_biased_test` run, all 23 of `cg_alu`'s
+   bins were hit, and 5.050's `get_coverage()` still returned 0. On 5.054 the same run printed
+   100.00. Either way, read the counts from `make cov`.
 
    </details>
 
-3. After `cov_plain_test`, `make cov` reports `82.9% (34/41)`. Which of the 7 empty bins would
-   more seeds of the same test fill, and which can no test fill?
+3. After `cov_plain_test`, `make cov` reports `97.2% (43/47)` and lists 5 bins never hit. Which
+   of them would more seeds of the same test fill, and which can no test fill?
 
    <details>
    <summary>Answer</summary>
 
    More seeds would fill the four `equal` bins, but slowly, because only about one vector in 256
-   has equal operands and those few are spread over six operations. `op[6]` and `op[7]` can't be
-   hit, because SimProc's ALU has no such operations, and `unused` is the ignored set, which no
-   sample is meant to hit.
+   has equal operands and those few are spread over six operations. `unused` is the ignored set,
+   the values 6 and 7, which SimProc's ALU doesn't have, so no sample is meant to hit it.
 
    </details>
 
@@ -234,15 +241,16 @@ commercial simulators.
   `bins x[]`, `bins x[N]` and `default`. It doesn't cover `ignore_bins` or `illegal_bins` on a
   coverpoint, or transition bins.
 - [Cross Coverage](https://chipverify.com/systemverilog/systemverilog-cross-coverage), for
-  `binsof` and `intersect`. On Verilator 5.050 the percentage is computed differently (bins hit
-  over all bins), and an array of bins on a crossed coverpoint becomes one bin.
+  `binsof` and `intersect`. Verilator 5.050 computed the percentage differently (bins hit over
+  all bins) and made an array of bins on a crossed coverpoint one bin. Verilator 5.054 does both
+  as the standard says.
 - [Functional Coverage](https://chipverify.com/systemverilog/systemverilog-functional-coverage).
   Correction: its `sample()` example constructs the covergroup with `CovGrp = new;`, which assigns
   to the type name; it needs an instance variable. It also repeats the claim that default bins
   make "one bin per value".
 - [UVM Functional Coverage](https://www.chipverify.com/uvm/uvm-functional-coverage), for a
   coverage subscriber. Its covergroup reads a member of the class, which Verilator 5.050 ignores
-  (the COVERIGN warning above), so write yours `with function sample`, as Lab 04's
-  `router_coverage` is written.
+  (the COVERIGN warning above). Verilator 5.054 builds it, but we haven't checked its counts, so
+  write yours `with function sample`, as Lab 04's `router_coverage` is written.
 
 Next: [Lab 03: Constraints and coverage](../labs/lab-03-constraints-and-coverage-overview.md).

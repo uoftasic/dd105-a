@@ -41,18 +41,18 @@ package alu_pkg;
     bit       N, Z;
 
     // The course names every rand enum in a constraint, because on Verilator
-    // 5.050 an enum that no constraint names can come out skewed, with no
+    // 5.050 an enum that no constraint names could come out skewed, with no
     // warning: an eight-value enum gave its first value 1778 times in 2000.
-    // For these six values `op inside {[ADD:SHR]}` isn't even either (it gave
+    // For these six values `op inside {[ADD:SHR]}` wasn't even either (it gave
     // SHL and SHR about twice the share of the other four), so this is a
-    // dist with equal weights, which gave each operation about a sixth.
+    // dist with equal weights, about a sixth each. On 5.054 all three are even.
     constraint c_op { op dist {[ADD:SHR] := 1}; }
 
     // One vector in eight has A == B, because SUB rX, rX and NAND rX, rX are
     // how SimProc programs clear a register and write NOT, and uniform random
     // operands would give A == B once in 256. The dist is on `same` rather
     // than on A or B, because on Verilator 5.050 a dist on a variable that
-    // another constraint also names can make randomize() fail.
+    // another constraint also names could make randomize() fail (not on 5.054).
     constraint c_same { same dist {1 := 1, 0 := 7}; same -> B == A; }
 
     function new(string name = "alu_item");

@@ -3,7 +3,7 @@
 This folder holds the SystemVerilog examples that the guide pages in `docs/guide/` quote. Each
 folder belongs to one page and has the page's name. Every folder has a `Makefile` that includes
 the labs' shared [`labs/common/uvm.mk`](../labs/common/README.md), so it builds with Verilator
-5.050 and the UVM library in `third_party/uvm`, needs the course image and nothing else, and has
+5.054 and the UVM library in `third_party/uvm`, needs the course image and nothing else, and has
 the same targets as a lab (`make build`, `make run`, `make seeds`, `make lint`, `make clean` and
 the rest). One build serves every test in a folder, and `UVM_TESTNAME` picks the test when you
 run.
@@ -124,7 +124,7 @@ make build
 make run UVM_TESTNAME=cr_item_test            # ends in BROKEN on purpose: one randomize() fails
 make run UVM_TESTNAME=cr_item_test SEED=2
 make run UVM_TESTNAME=cr_enum_test
-make run UVM_TESTNAME=cr_dist_test            # ends in BROKEN on purpose: the failures it counts
+make run UVM_TESTNAME=cr_dist_test            # ok; on 5.050 it ended in BROKEN: the failures it counts
 make run UVM_TESTNAME=cr_solve_test
 make run UVM_TESTNAME=cr_item_test VERILATOR_SOLVER="z3 --in"    # make refuses: no z3
 ( cd build && VERILATOR_SOLVER="z3 --in" ./sim +UVM_TESTNAME=cr_item_test )   # UVM_FATAL [SOLVER]
@@ -143,11 +143,11 @@ A covergroup on ALU vectors, and two small covergroups that show how Verilator c
 cd guide-examples/functional-coverage-you-can-read
 make build
 make run UVM_TESTNAME=cov_plain_test
-make cov                                      # 82.9% (34/41), and the 7 empty bins
+make cov                                      # 97.2% (43/47), and the 5 empty bins
 rm -rf build/runs
 make run UVM_TESTNAME=cov_biased_test
 make cov                                      # x_op_eq 12 of 12
-make build VFLAGS=+define+CG_MEMBER BUILD_DIR=$PWD/build/member   # stops with COVERIGN
+make build VFLAGS=+define+CG_MEMBER BUILD_DIR=$PWD/build/member   # builds; 5.050 stopped with COVERIGN
 make clean
 ```
 

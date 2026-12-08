@@ -17,7 +17,7 @@ build/rtl/router.f: $(wildcard ../common/rtl/*.sv) ../common/bugs.py ../common/i
 	python3 ../common/inject.py --all --out build/rtl
 ```
 
-It runs in the course image (IIC-OSIC-TOOLS 2026.08) from a lab folder in your workspace clone
+It runs in the course image (IIC-OSIC-TOOLS 2026.11) from a lab folder in your workspace clone
 under `/foss/designs`, or in a bare container with the clone mounted anywhere, with `make` and no
 other setup.
 
@@ -76,7 +76,7 @@ if its design prints one, `BUG_CONFIRM`. Paths are relative to the lab folder.
 `VERILATOR_SOLVER` is `yices-smt2 --incremental` in every run's environment. Without it every
 constrained `randomize()` returns 0 and the run still passes, so `make` stops with an error if it is
 empty or names a solver that isn't installed. The build also bakes it into the simulator as the
-default for a run started by hand. Verilator 5.050 bakes it wrongly when the value has a space (as
+default for a run started by hand. Verilator 5.054 bakes it wrongly when the value has a space (as
 `yices-smt2\ --incremental`, which fails with exit status 127), so `uvm.mk` builds without the
 variable and passes `-DVM_SOLVER_DEFAULT` itself; `build/sim` run by hand with no
 `VERILATOR_SOLVER` randomizes correctly. If a solver still can't start, `dd105_base_test` stops the
@@ -176,7 +176,7 @@ waves leave packages out, so `make waves` doesn't show `router_bug_pkg::bug_id`.
 
 ## Drive through a clocking block
 
-On Verilator 5.050, two nonblocking assignments to one signal in the same time step can be committed
+On Verilator 5.054, two nonblocking assignments to one signal in the same time step can be committed
 in source order instead of the order they ran. The router's directed testbench found it:
 
 ```systemverilog

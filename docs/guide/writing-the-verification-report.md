@@ -96,8 +96,8 @@ too, and in Part 8 you copy that folder into your repository beside the report.
 
 The template's "Environment" line asks for the commit of your repository that the report
 describes, because a seed repeats a run only on the same code. (Regressions and seeds shows that
-one more random call, or one more sequence, anywhere in a test can change the random choices made
-after it, in other threads as well as its own.) The last step of Part 8 is to open the repository
+one more random call can change the random choices made after it in its own thread, and one more
+sequence started anywhere in a test can change them in other threads as well.) The last step of Part 8 is to open the repository
 on GitHub and check that a reader who has only that page could find the command behind every
 number in your report.
 
