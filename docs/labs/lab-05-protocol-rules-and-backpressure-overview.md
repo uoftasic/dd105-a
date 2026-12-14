@@ -35,7 +35,7 @@ but use ours anyway, because your Lab 04 edits were in `router_env_pkg.sv` and
 | `tb/router_vseq_pkg.sv` | the virtual sequences; you write `router_lab05_vseq` (Part 4) |
 | `tb/router_tests_pkg.sv` | `router_test` (Lab 04's `router_inject_test`, then your virtual sequence), `router_lab05_test` (the sequence alone) and `router_sink_test` (Part 3) |
 
-Time: about 2 h. On the course's 2 CPUs our first build took 106 s, and the rebuilds after
+Time: about 2 h. On the course's 2 CPUs our first build took 105 s, and the rebuilds after
 the edits in Parts 2, 3 and 4 took 103 s, 32 s and 105 s.
 
 ## Part 1: The Lab 04 testbench against this lab's bugs
@@ -50,13 +50,13 @@ the cycle where the router went wrong?
    make build
    ```
 
-   The banner says a cold build takes 1.5 to 2.5 minutes on 2 CPUs, and ours took 106 s. Near the
+   The banner says a cold build takes 1.5 to 2.5 minutes on 2 CPUs, and ours took 105 s. Near the
    end it prints Verilator's report:
 
    ```text
-   - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
-   - Verilator: Built from 59.791 MB sources in 431 modules, into 27.944 MB in 3213 C++ files needing 198.696 MB
-   - Verilator: Walltime 106.395 s (elab=0.811, cvt=3.129, bld=101.669); cpu 5.091 s on 2 threads; allocated 355.551 MB
+   - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+   - Verilator: Built from 59.792 MB sources in 431 modules, into 22.862 MB in 3211 C++ files needing 0.016 MB
+   - Verilator: Walltime 104.519 s (elab=0.871, cvt=7.307, bld=95.583); cpu 9.249 s on 2 threads; allocated 984.625 MB
    ```
 
 2. Run the graded test, `router_test`. It runs everything `router_inject_test` did in Lab 04 and
@@ -66,7 +66,7 @@ the cycle where the router went wrong?
    make run
    ```
 
-   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   1.72 s`, and above it:
+   You should see `ok: 0 UVM_ERROR, 0 UVM_FATAL   1.94 s`, and above it:
 
    ```text
    UVM_INFO labs/lab-05-protocol-rules-and-backpressure/tb/router_env_pkg.sv(257) @ 61465000: uvm_test_top.env.sb [SB] 805 packets in: 144 to output 0, 190 to output 1, 194 NOROUTE, 277 FULL; the highest level a header saw was 16
@@ -91,11 +91,11 @@ the cycle where the router went wrong?
    You should see:
 
    ```text
-            0  __vlAnonCG_cg_pkt.cp_len.oversize
-          257  __vlAnonCG_cg_wait.cp_wait.none
-            2  __vlAnonCG_cg_wait.cp_wait.short_wait
-           18  __vlAnonCG_cg_wait.cp_wait.long_wait
-           57  __vlAnonCG_cg_wait.cp_wait.stalled
+            0  router_env_pkg::router_coverage::cg_pkt.cp_len.oversize
+          257  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.none
+            2  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.short_wait
+           18  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.long_wait
+           57  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.stalled
    ```
 
    Lab 04's sink flips a coin every cycle. At 100% a beat never waits, and at 5% a beat waits
@@ -110,10 +110,10 @@ the cycle where the router went wrong?
    You should see:
 
    ```text
-         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        1.7s
+         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        2.0s
    ------------------------------------------------------------------------
-     MISSED  tier 4  B11_cut_packet_has_no_last       0 UVM_ERROR, 0 UVM_FATAL        1.7s
-     caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR                    0.5s
+     MISSED  tier 4  B11_cut_packet_has_no_last       0 UVM_ERROR, 0 UVM_FATAL        2.0s
+     caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR                    0.6s
      caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR                    0.1s
    ------------------------------------------------------------------------
     2 of 3 caught.
@@ -138,14 +138,14 @@ the cycle where the router went wrong?
    You should see, from the first:
 
    ```text
-    caught: 50 UVM_ERROR   0.54 s   log: build/runs/router_test-s1-B10/run.log
+    caught: 50 UVM_ERROR   0.63 s   log: build/runs/router_test-s1-B10/run.log
       UVM_ERROR [OUT] output 0: got 04 in cycle 56, expected 03
    ```
 
    and from the second:
 
    ```text
-    caught: 50 UVM_ERROR   0.08 s   log: build/runs/router_test-s1-B12/run.log
+    caught: 50 UVM_ERROR   0.09 s   log: build/runs/router_test-s1-B12/run.log
       UVM_ERROR [OUT] output 1: got 80 in cycle 24, and no beat was expected
    ```
 
@@ -235,7 +235,7 @@ Which rule did B10 break, and in which cycle?
    %Error: labs/lab-05-protocol-rules-and-backpressure/tb/router_sva.sv:50: Verilog $stop
    Aborting...
    ------------------------------------------------------------------------
-    caught: 1 assertion   0.07 s   log: build/runs/router_test-s1-B10/run.log
+    caught: 1 assertion   0.08 s   log: build/runs/router_test-s1-B10/run.log
       router_sva.sv:50: Assertion failed in router_tb_top.dut.u_sva.u_out0.a_O2: O2: out_data or out_last changed wh
    ------------------------------------------------------------------------
    ```
@@ -305,7 +305,7 @@ Which rule did B10 break, and in which cycle?
    missed:
 
    ```text
-     MISSED  tier 4  B11_cut_packet_has_no_last       0 UVM_ERROR, 0 UVM_FATAL        1.7s
+     MISSED  tier 4  B11_cut_packet_has_no_last       0 UVM_ERROR, 0 UVM_FATAL        1.9s
      caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR, 244 assertions    0.6s
      caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR, 1 assertion       0.1s
    ------------------------------------------------------------------------
@@ -383,10 +383,10 @@ cycle?
    ```
 
    ```text
-          803  __vlAnonCG_cg_wait.cp_wait.none
-            0  __vlAnonCG_cg_wait.cp_wait.short_wait
-            0  __vlAnonCG_cg_wait.cp_wait.long_wait
-            1  __vlAnonCG_cg_wait.cp_wait.stalled
+          803  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.none
+            0  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.short_wait
+            0  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.long_wait
+            1  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.stalled
    ```
 
    The `[SB]` line is the one `router_rand_test` printed in Lab 04, Part 2, and 803 of the 804
@@ -432,10 +432,10 @@ cycle?
    ```
 
    ```text
-          129  __vlAnonCG_cg_wait.cp_wait.none
-          305  __vlAnonCG_cg_wait.cp_wait.short_wait
-          283  __vlAnonCG_cg_wait.cp_wait.long_wait
-            1  __vlAnonCG_cg_wait.cp_wait.stalled
+          129  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.none
+          305  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.short_wait
+          283  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.long_wait
+            1  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.stalled
    ```
 
    Lab 04's sinks put 2 packets in `short_wait` in the whole of `router_test`, and your driver puts
@@ -582,9 +582,9 @@ place?
    You should see `3 of 3 caught.` Ours:
 
    ```text
-         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        2.8s
+         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        3.1s
    ------------------------------------------------------------------------
-     caught  tier 4  B11_cut_packet_has_no_last       33 UVM_ERROR, 26 assertions     2.8s
+     caught  tier 4  B11_cut_packet_has_no_last       33 UVM_ERROR, 26 assertions     3.1s
      caught  tier 4  B10_output_reloads_while_stalled 50 UVM_ERROR, 244 assertions    0.6s
      caught  tier 5  B12_out1_uses_out0_ready         50 UVM_ERROR, 1 assertion       0.1s
    ------------------------------------------------------------------------

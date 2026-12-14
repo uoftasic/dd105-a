@@ -14,15 +14,8 @@
 //   router_one_seq   one packet that the test made itself
 //   apb_rw_seq       one APB transfer
 //
-// Every virtual interface is written out in full (`virtual stream_src_if`),
-// never through a typedef: on this simulator (5.050) a class in a package that
-// reaches an interface through a typedef reads 0 from every clocking-block
-// input, with no warning (labs/ref/README.md has the probe).
-//
 // Every driver waits for a clock edge, @(vif.cb), before its first drive of an
-// item. A drive issued in the same time step as an edge but after the
-// sequencer handed over the item lands a cycle late on this simulator, and
-// starting from the edge avoids that.
+// item, so an item starts at an edge whenever the sequencer hands it over.
 
 package router_agents_pkg;
   import uvm_pkg::*;
@@ -53,9 +46,8 @@ package router_agents_pkg;
     // The bit is picked with a shift because the index, hdr_dst, is random.
     constraint c_dst { ((route_en >> hdr_dst) & 4'h1) == 4'h1; }
 
-    // How often each kind comes out, in parts of the total. A dist written
-    // with the enum's names put its weights on the wrong values on this
-    // simulator (Lab 03, traps line 2), so its values are numbers.
+    // How often each kind comes out, in parts of the total. The values 0, 1
+    // and 2 of the dist are the kinds LEN_ONE, LEN_MID and LEN_MAX.
     int unsigned w_one = 25, w_mid = 50, w_max = 25;
     constraint c_kind { kind dist {0 := w_one, 1 := w_mid, 2 := w_max}; }
     constraint c_len  { (kind == LEN_ONE) -> len == 1;

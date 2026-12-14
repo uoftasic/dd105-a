@@ -35,26 +35,6 @@ UVM_INFO @ 0: reporter [RNTST] Running test st_unsat_test...
 %Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
 %Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
 %Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
-%Warning-UNSATCONSTR: labs/common/selftest/alu/tb/st_pkg.sv:428: Unsatisfied constraint: 'void'(req.randomize() with { op == ADD; op == SUB; });'
 UVM_INFO labs/common/selftest/alu/tb/st_pkg.sv(140) @ 265: uvm_test_top.env.sb [SB] checked 20 transactions: 20 ok, 0 mismatches
 DD105: TEST PASSED
 UVM_INFO third_party/uvm/src/base/uvm_report_server.svh(1009) @ 265: reporter [UVM/REPORT/SERVER] 
@@ -71,6 +51,6 @@ UVM_FATAL :    0
 [UVM/RELNOTES]     1
 
 - third_party/uvm/src/base/uvm_test_runner.svh:297: Verilog $finish
-- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 265ps; walltime 0.037 s; speed 7.122 ns/s
-- Verilator: cpu 0.031 s on 1 threads; allocated 45 MB
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 265ps; walltime 0.046 s; speed 5.739 ns/s
+- Verilator: cpu 0.031 s on 1 threads; allocated 22 MB

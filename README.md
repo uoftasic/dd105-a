@@ -13,8 +13,8 @@ catches all fifteen bugs, and they write a verification plan and a verification 
 
 ## Quick start
 
-Everything runs in the team workbench image `hpretl/iic-osic-tools:2026.08` (Verilator 5.050,
-Yices 2.7.0, cocotb 2.0.1, Icarus Verilog 14.0). The UVM library is in this repository, in
+Everything runs in the team workbench image `hpretl/iic-osic-tools:2026.11` (Verilator 5.054,
+Yices 2.8.0, cocotb 2.1.0, Icarus Verilog 14.0). The UVM library is in this repository, in
 `third_party/uvm`, so a clone needs nothing else. Every lab runs with `make` and prints a verdict.
 
 Students set up through the shared `workspace` and the desktop from
@@ -25,7 +25,7 @@ has the steps. In a terminal on that desktop:
 . /foss/designs/common/.designinit
 mod add dd105-a                                       # first time only
 mod dd105-a
-cd labs/lab-01-one-alu-two-testbenches && make build  # about 100 s the first time
+cd labs/lab-01-one-alu-two-testbenches && make build  # about 90 s the first time
 ```
 
 Without the desktop, from a clone of this repo, with Docker and the image:
@@ -33,7 +33,7 @@ Without the desktop, from a clone of this repo, with Docker and the image:
 ```bash
 git clone https://github.com/uoftasic/dd105-a.git
 cd dd105-a
-export IMAGE=hpretl/iic-osic-tools@sha256:3c371645b19c6f6564dc8c7b21e39ad1c1833d274fe5b85639afe1ba9d7987e7
+export IMAGE=hpretl/iic-osic-tools@sha256:bc8a36ad88a3c9a8edf24cb4fa97141aaa570e1243be50b28eb90f980498e380
 scripts/ci/in-image.sh make -C labs/lab-01-one-alu-two-testbenches
 ```
 

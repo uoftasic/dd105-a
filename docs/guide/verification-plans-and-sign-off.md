@@ -16,7 +16,7 @@ and prints
 On the same package, its row for B15 is
 
 ```text
-  MISSED  tier 6  B15_output_valid_survives_reset  0 UVM_ERROR, 0 UVM_FATAL        8.6s
+  MISSED  tier 6  B15_output_valid_survives_reset  0 UVM_ERROR, 0 UVM_FATAL        7.9s
 ```
 
 and after the other fourteen rows it prints
@@ -99,13 +99,13 @@ own doesn't tell you whether the situation ever happened in it.
 You fill in *Seen in coverage* from the regression's coverage. The starter's regression ended with
 
 ```text
- verilator_coverage: covergroup : 81.7% (49/60)
+ verilator_coverage: covergroup :  64.3% (49/60)
 ```
 
 and a list of the eleven bins it never hit. Seven of them are bins of `x_fate_level`, the cross of
 a packet's fate with its output's level, and the specification rules all seven out. A packet is
 FULL only at a level of 9 or more, and written to an output only at 8 or less, so no test can hit
-`full_x_low` or `out0_x_high`. The other four are the bins of `cg_corner`. They count a reset with
+`<full,low>` or `<out0,high>`. The other four are the bins of `cg_corner`. They count a reset with
 beats in a buffer, a reset in the middle of an input packet, a NOROUTE drop while `NOROUTE_CNT` is
 already 255, and a FULL drop while `FULL_CNT` is already 255. A test could hit any of the four,
 and none of the eleven tests did.
@@ -116,13 +116,12 @@ to close. With Parts 5 and 6 done, the reference solution's regression, which ru
 printed
 
 ```text
- verilator_coverage: covergroup : 88.3% (53/60)
+ verilator_coverage: covergroup :  97.7% (53/60)
 ```
 
-with only the seven bins of `x_fate_level` still empty, which meets that target.
-(Verilator 5.050 also works out the percentage differently from the standard. It divides the bins
-hit by all the bins, crosses included, where the standard's formula averages the coverpoints and
-crosses, as Lab 03, Part 2 shows. That's one more reason to read the bins rather than the total.)
+with only the seven bins of `x_fate_level` still empty, which meets that target. (The percentage
+is the standard's average of the coverpoints and crosses, as Lab 03, Part 2 shows, and the
+`(53/60)` beside it counts bins. Either way, read the bins rather than the total.)
 
 You can check the plan and the coverage against each other. In Lab 07 you'll find the reset and
 saturation rows empty twice, once in Part 2 by reading the sequences and once in Part 3 by
@@ -160,7 +159,7 @@ In Part 4 you'll deal mystery bugs with `make new` and run the graded test again
 `make hunt`. When the starter was dealt B15, the hunt printed
 
 ```text
-   quiet  the mystery bug                          0 UVM_ERROR, 0 UVM_FATAL        7.3s
+   quiet  the mystery bug                          0 UVM_ERROR, 0 UVM_FATAL        8.0s
 ------------------------------------------------------------------------
  Nothing your test drives tells this design from a correct one. The
  bug is in there; your stimulus or your checks have not reached it.
@@ -226,7 +225,7 @@ through the lab.
 - [Sign-Off Criteria](https://chipverify.com/verification/sign-off-criteria): the gates an
   industrial project clears before sign-off, of which Lab 07's criteria are a small version. Its
   first gate is code coverage, which this course's builds don't collect (they collect covergroup
-  coverage only), and its functional-coverage gate is a percentage, so on Verilator 5.050 count
-  the bins in `coverage.dat` instead, from the list that `make cov` prints.
+  coverage only), and its functional-coverage gate is a percentage, which doesn't say which bins
+  are empty, so count the bins in `coverage.dat` instead, from the list that `make cov` prints.
 
 Next: [Writing the verification report](../guide/writing-the-verification-report.md).

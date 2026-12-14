@@ -17,7 +17,7 @@ Utilities for DD105-A — Testbenches with UVM under the UofT ASIC org (`uoftasi
 
 ```bash
 # From the top of the clone, with Docker and the course image
-export IMAGE=hpretl/iic-osic-tools@sha256:3c371645b19c6f6564dc8c7b21e39ad1c1833d274fe5b85639afe1ba9d7987e7
+export IMAGE=hpretl/iic-osic-tools@sha256:bc8a36ad88a3c9a8edf24cb4fa97141aaa570e1243be50b28eb90f980498e380
 scripts/ci/in-image.sh scripts/ci/check-labs.sh lab lab-02-a-class-testbench-without-uvm
 scripts/ci/in-image.sh python3 scripts/figures/router_block.py
 

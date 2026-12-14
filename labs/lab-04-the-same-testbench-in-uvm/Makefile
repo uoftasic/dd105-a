@@ -3,7 +3,7 @@
 # Lab 03's class testbench for the router, ported to UVM. One build serves
 # every test, seed and planted bug:
 #
-#   make build                         build the simulator (the first build took 116 s on 2 CPUs)
+#   make build                         build the simulator (the first build took about 100 s on 2 CPUs)
 #   make run                           router_inject_test on the golden router
 #   make run UVM_TESTNAME=router_rand_test SEED=3
 #   make check BUG=B13                 the verdict: pass on the golden router, fail on B13

@@ -10,8 +10,7 @@
 // whose beat has last = 1. Each finished packet goes into the mailbox to_sb.
 //
 // The interface is a stream_mon_if, whose signals are all inputs: a monitor
-// watches and never drives. Its type is written out in full, `virtual
-// stream_mon_if`, never through a typedef (see driver.svh).
+// watches and never drives.
 
 class monitor;
   string                name;      // "in" or "out0", for messages

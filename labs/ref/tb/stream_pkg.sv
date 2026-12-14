@@ -10,11 +10,6 @@
 // Neither driver ever blocks forever on the router. The source gives up on a
 // beat that waits longer than its cfg.max_wait and reports it, so a router
 // that stops answering ends the test with an error instead of a hang.
-//
-// The virtual interface type is written out in full (`virtual stream_src_if`) and
-// never through a typedef. On this simulator (5.050), a class in a package
-// that reaches an interface through a typedef'd virtual interface type reads
-// 0 from every clocking-block input, forever, with no warning.
 
 package stream_pkg;
   import uvm_pkg::*;
@@ -23,12 +18,11 @@ package stream_pkg;
   // ── items ─────────────────────────────────────────────────────────────────
   // A packet for the input stream. Its length comes in four kinds, and the
   // kind is drawn with randcase in pre_randomize(), from weights the
-  // sequence can set; the solver then picks len from the kind's range. The
-  // weighted choice isn't left to a dist constraint because this simulator's
-  // solver gets it wrong when the selector's values are named: for weights
-  // 20/50/20/10, 1,000 draws gave 73/557/356/14 with the values as package
-  // localparams and 0/0/0/1000 with them as an enum. Literal values gave
-  // 206/492/201/101 and randcase 182/526/184/108 (labs/ref/probes/dist_weights.sv).
+  // sequence can set; the solver then picks len from the kind's range. With
+  // a dist on kind instead, Verilator 5.054 weights the kinds right but not
+  // the lengths inside a kind: in 1,000 draws at 20/50/20/10, lengths 2 and 3
+  // came out about twice as often as 4 to 7. With randcase the six were even
+  // (labs/ref/probes/dist_weights.sv).
   localparam bit [1:0] LEN_ONE = 2'd0, LEN_MID = 2'd1, LEN_EIGHT = 2'd2, LEN_OVER = 2'd3;
 
   class stream_pkt extends uvm_sequence_item;

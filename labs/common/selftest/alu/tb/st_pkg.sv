@@ -356,7 +356,7 @@ package st_pkg;
     endfunction
   endclass
 
-  // Controls for the Verilator 5.050 NBA trap (see ../../nba/nba_repro.sv).
+  // Controls for the Verilator 5.054 NBA trap (see ../../nba/nba_repro.sv).
   // Both drivers write the pins directly with nonblocking assignments: raise
   // in_valid, wait for the clock, lower it. st_nba_item_driver does it once
   // per item; st_nba_beat_driver sends each item as two beats (a, b, then

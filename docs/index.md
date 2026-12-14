@@ -33,7 +33,7 @@ written a verification plan and a verification report.
 |---|---|
 | Track | Digital |
 | Prerequisites | [DD104](https://uoftasic.com/dd104/), and through it [IC101](https://uoftasic.com/ic101/) and DD101 to DD103 |
-| Tools | Verilator 5.050, Yices 2.7.0 as its constraint solver, and Surfer for waveforms, all in the workbench image `hpretl/iic-osic-tools:2026.08`, and the UVM 2020-3.2 library, which ships in this course's repository. Lab 01 also runs cocotb 2.0.1 on Icarus Verilog 14.0. |
+| Tools | Verilator 5.054, Yices 2.8.0 as its constraint solver, and Surfer for waveforms, all in the workbench image `hpretl/iic-osic-tools:2026.11`, and the UVM 2020-3.2 library, which ships in this course's repository. Lab 01 also runs cocotb 2.1.0 on Icarus Verilog 14.0. |
 | Machine | The workbench you already have. Every time on these pages was measured with 2 CPUs and 3 GB: a testbench's first build takes about 2 minutes, a rebuild after an edit from about 10 s to about 2 minutes, and a run a few seconds. The longest step, Lab 07's regression, takes about 4 minutes. |
 | Total time | About 21 hours, self-paced. The Course path rows below add up to 21 h 10 min: 15 h of labs and 6 h 10 min of reading. The lab times are the ones the lab writeups give. The reading times are our estimates, from the length of each page at about 130 words a minute, plus time for its figures and examples. <!-- READTIME: each Read row is the sum over its pages of (words outside code blocks / 130 + 2 min per figure + 1 min per 10 lines of code or output), rounded to 5 min; counted Nov 16, 2026. --> |
 
@@ -75,7 +75,7 @@ This course uses UVM in SystemVerilog only. Its sibling course, DD105-B, covers 
 version of UVM, which is in the workbench image (version 4.0.1). In the research for these courses,
 a UVM environment for the ALU written in pyuvm built in 17 s, because Verilator then compiles only
 the design. The SystemVerilog version compiles the whole UVM library with it, which takes about
-100 s from cold with this course's build settings.
+90 s from cold with this course's build settings.
 
 ## Getting help
 

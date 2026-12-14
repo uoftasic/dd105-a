@@ -40,20 +40,20 @@ make clean
 
 ## Results
 
-Measured in the course image (Verilator 5.050) with 2 CPUs and 3 GB, seed 1 and `router_test`
+Measured in the course image with 2 CPUs and 3 GB, seed 1 and `router_test`
 unless a row says otherwise.
 
 | Run | Starter | Solution |
 |---|---|---|
-| `make run` | `ok: 0 UVM_ERROR, 0 UVM_FATAL   7.41 s`; `[SB] resets: 0 after the one at time 0, 0 expected beats lost; corners hit: reset_with_beats=0 reset_mid_packet=0 noroute_saturated=0 full_saturated=0` | `ok: 0 UVM_ERROR, 0 UVM_FATAL   7.79 s`; `[SB] resets: 8 after the one at time 0, 23 expected beats lost; corners hit: reset_with_beats=5 reset_mid_packet=4 noroute_saturated=5 full_saturated=5` |
+| `make run` | `ok: 0 UVM_ERROR, 0 UVM_FATAL   7.94 s`; `[SB] resets: 0 after the one at time 0, 0 expected beats lost; corners hit: reset_with_beats=0 reset_mid_packet=0 noroute_saturated=0 full_saturated=0` | `ok: 0 UVM_ERROR, 0 UVM_FATAL   8.63 s`; `[SB] resets: 8 after the one at time 0, 23 expected beats lost; corners hit: reset_with_beats=5 reset_mid_packet=4 noroute_saturated=5 full_saturated=5` |
 | `make check-all` | `14 of 15 caught.`, B15 `MISSED` | `15 of 15 caught.` |
 | `make check` (B15) | `VERDICT: FAIL -- your test passes B15_output_valid_survives_reset too.` | `VERDICT: PASS` |
 | B15, `make check-all BUG_LIST=B15`, seeds 2 to 5 | `MISSED` on each | (in the full check-all below) |
-| `make regress` | 11 tests: `110 ok  (110 runs)`, `covergroup : 81.7% (49/60)`, 3 min 57 s | 13 tests: `130 ok  (130 runs)`, `covergroup : 88.3% (53/60)`, 4 min 26 s |
-| `make seeds SEEDS="1 2 3 4 5"` | | `5 ok  (5 runs)`, 8.0 to 8.6 s a run |
+| `make regress` | 11 tests: `110 ok  (110 runs)`, `covergroup :  64.3% (49/60)`, 3 min 57 s | 13 tests: `130 ok  (130 runs)`, `covergroup :  97.7% (53/60)`, 4 min 26 s |
+| `make seeds SEEDS="1 2 3 4 5"` | | `5 ok  (5 runs)`, 8.6 to 9.0 s a run |
 | `make lint` | 0 warnings | 0 warnings |
-| `make run UVM_TESTNAME=router_reset_test` | fails: nothing was checked | `ok ... 0.35 s`; 4 resets, `reset_with_beats=3 reset_mid_packet=1` |
-| `make run UVM_TESTNAME=router_saturate_test` | fails: nothing was checked | `ok ... 0.46 s`; `noroute_saturated=5 full_saturated=5` |
+| `make run UVM_TESTNAME=router_reset_test` | fails: nothing was checked | `ok ... 0.39 s`; 4 resets, `reset_with_beats=3 reset_mid_packet=1` |
+| `make run UVM_TESTNAME=router_saturate_test` | fails: nothing was checked | `ok ... 0.51 s`; `noroute_saturated=5 full_saturated=5` |
 
 The regression's empty bins: the starter leaves the four `cg_corner` bins empty, and both leave
 the seven bins of `x_fate_level` that the specification rules out (`full` at levels 0 to 8, and
@@ -64,11 +64,11 @@ with the golden router `ok`; only the counts that change from seed to seed are l
 
 | Seed | golden | B15 | B02 | B14 |
 |---|---|---|---|---|
-| 1 | ok, 7.8 s | 50 UVM_ERROR, 45 assertions | 6 | 4, 23 assertions |
-| 2 | ok, 7.8 s | 10 UVM_ERROR, 53 assertions | 4 | 4, 20 assertions |
-| 3 | ok, 7.7 s | 5 UVM_ERROR, 23 assertions | 2 | 4, 13 assertions |
-| 4 | ok, 8.3 s | 50 UVM_ERROR, 32 assertions | 4 | 4, 20 assertions |
-| 5 | ok, 7.9 s | 50 UVM_ERROR, 33 assertions | 3 | 4, 20 assertions |
+| 1 | ok, 8.6 s | 50 UVM_ERROR, 45 assertions | 6 | 4, 23 assertions |
+| 2 | ok, 8.7 s | 10 UVM_ERROR, 53 assertions | 4 | 4, 20 assertions |
+| 3 | ok, 8.4 s | 5 UVM_ERROR, 23 assertions | 2 | 4, 13 assertions |
+| 4 | ok, 9.0 s | 50 UVM_ERROR, 32 assertions | 4 | 4, 20 assertions |
+| 5 | ok, 8.7 s | 50 UVM_ERROR, 33 assertions | 3 | 4, 20 assertions |
 
 With Part 5 done and Part 6 not (`router_saturate_vseq` empty and not run), `make check-all` on
 seed 1 already printed `15 of 15 caught.`, with B15 at `50 UVM_ERROR, 18 assertions`: Part 6
@@ -129,8 +129,8 @@ B11) are errors the random phases add at the end.
 
 | Where | Deal | `make hunt` | `make verdict` |
 |---|---|---|---|
-| starter | `make new BUGPICK=B02` | `caught`, 1 UVM_ERROR, 7.4 s | `VERDICT: PASS`, B02, 14.9 s |
-| starter | `make new BUGPICK=B15` | `quiet`, `0 UVM_ERROR, 0 UVM_FATAL`, 7.4 s | not run; `make reveal` names B15 |
+| starter | `make new BUGPICK=B02` | `caught`, 1 UVM_ERROR, 8.1 s | `VERDICT: PASS`, B02, 14.9 s |
+| starter | `make new BUGPICK=B15` | `quiet`, `0 UVM_ERROR, 0 UVM_FATAL`, 8.0 s | not run; `make reveal` names B15 |
 | solution | `make new BUGPICK=B15` | `caught`, 50 UVM_ERROR, 45 assertions | `VERDICT: PASS`, B15 |
 | solution | `make new` | `caught`, 50 UVM_ERROR, 256 assertions | `VERDICT: PASS`, B10 |
 
@@ -165,7 +165,7 @@ a reset in flight needs added.
   E9) is left out.
 - The coverage is Lab 06's (`cg_pkt`, `cg_wait`) with `cg_corner`'s four bins added, 60 bins in
   all, where the ref had 145. The seven bins of `x_fate_level` that the specification rules out
-  stay empty, so the finished environment reaches 88.3%, not 100%.
+  stay empty, so the finished environment reaches 97.7%, not 100%.
 - Many rows of the plan have no checker in this environment (`in_ready`, the cycle a beat
   appears, the APB master's rules, `LEVEL`). `PLAN.md` lists them as open items.
 - `BUG_LIST` puts B15 first, so that `make check` fails on the starter.

@@ -46,7 +46,7 @@ endclass
 ```
 
 A constraint with the same name as one in the parent class replaces it, so `alu_equal_item` has
-the parent's `c_op` and this `c_same`. (Verilator 5.050 does this as the standard says, and
+the parent's `c_op` and this `c_same`. (Verilator 5.054 does this as the standard says, and
 Lab 04's `router_noroute_pkt` replaces `c_dst` the same way.) The test sets the override in its
 `build_phase`, before `super.build_phase()` builds the environment:
 
@@ -87,7 +87,7 @@ Lab 01's three ALU bugs, the test catches none of them:
 That's DD104's lesson about equal operands again. With `A == B`, `A - B` and `B - A` are both 0,
 and `~(A & B)` and `~(A | B)` are both `~A`, so A01 and A02 give the right answers. The coverage
 collector sorts the vectors by operation and by whether the two operands are equal, and in this
-run it reported only 65% of its bins hit, because no vector had unequal operands.
+run it reported only 66.7% coverage, because no vector had unequal operands.
 
 An override changes every object the factory makes of that type, and that can include objects you
 meant to leave alone. Lab 04's `close_holes()` needs two packets exactly as `router_pkt` defines
@@ -150,8 +150,8 @@ by that name. The run ends with 0 warnings and 0 errors. The scoreboard's `get` 
 what went wrong, run with `+UVM_CONFIG_DB_TRACE`, which logs every `set` and `get`:
 
 ```text
-UVM_INFO third_party/uvm/src/base/uvm_config_db_implementation.svh(485) @ 0: reporter [CFGDB/SET] Configuration scope='uvm_test_top.env.scoreboard' name='check_flags' (type PARAMTYPEDTYPE 'T') set accessor=uvm_test_top = (PARAMTYPEDTYPE 'T') 1
-UVM_INFO third_party/uvm/src/base/uvm_config_db_implementation.svh(485) @ 0: reporter [CFGDB/GET] Configuration scope='uvm_test_top.env.sb' name='check_flags' (type PARAMTYPEDTYPE 'T') read accessor=uvm_test_top.env.sb = null (failed lookup)
+UVM_INFO third_party/uvm/src/base/uvm_config_db_implementation.svh(485) @ 0: reporter [CFGDB/SET] Configuration scope='uvm_test_top.env.scoreboard' name='check_flags' (type bit) set accessor=uvm_test_top = (bit) 1
+UVM_INFO third_party/uvm/src/base/uvm_config_db_implementation.svh(485) @ 0: reporter [CFGDB/GET] Configuration scope='uvm_test_top.env.sb' name='check_flags' (type bit) read accessor=uvm_test_top.env.sb = null (failed lookup)
 ```
 
 The `set` was for `uvm_test_top.env.scoreboard`, and the `get` looked in `uvm_test_top.env.sb`.
@@ -187,11 +187,6 @@ its name matches the path that they were set for. Nothing else differs between t
 the test kept the handles, your Part 3 stall test can change `ocfg[p].ready_pct` in the middle of
 a run. Each `out_ready_driver` reads `ready_pct` again every cycle, so it follows the change at
 the next clock edge.
-
-Write the type of a virtual interface out in full, as in `virtual stream_src_if`, and don't reach
-it through a `typedef`. On Verilator 5.050, a class in a package that reached an interface through
-a `typedef` of the virtual interface read 0 from every clocking-block input, with no warning, so
-the labs' packages don't use one. `labs/ref/README.md` has the probe that showed it.
 
 ## Check yourself
 

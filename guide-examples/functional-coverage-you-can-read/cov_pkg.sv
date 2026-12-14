@@ -1,7 +1,7 @@
 // DD105-A guide example: Functional coverage you can read.
 //
 // A covergroup on ALU vectors, and two small ones that show how Verilator
-// 5.050 counts bins. There is no design in this build: the tests randomize
+// counts bins. There is no design in this build: the tests randomize
 // vectors and sample them, which is all a covergroup needs.
 //
 //   cov_plain_test    300 vectors with A and B uniformly random
@@ -11,8 +11,8 @@
 // Each run writes coverage.dat (uvm.mk builds with --coverage-user), and
 // `make cov` lists every bin with its count.
 //
-// Build with +define+CG_MEMBER to see the form of covergroup this simulator
-// leaves out: one whose coverpoints read a member of the class it is in.
+// Build with +define+CG_MEMBER for the other form of covergroup in a class,
+// one whose coverpoints read a class member; its cp_op counts the same.
 
 package cov_pkg;
   import uvm_pkg::*;

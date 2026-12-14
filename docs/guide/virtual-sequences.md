@@ -190,8 +190,8 @@ says that a header accepted in the same cycle as the write completes still uses 
 Lab 05's scoreboard stamps each write with the cycle it completed in, and Part 4 asks you why it
 uses the cycle rather than the order in which the two monitors report.
 
-On Verilator 5.050, making a sequence and starting it both change the random values drawn after
-them, in the thread that does it and in other threads too. A sequence added at the start of a test therefore
+On Verilator 5.054, making a sequence changes the random values drawn after it in the thread that
+makes it, and starting it changes them in other threads too. A sequence added at the start of a test therefore
 changes every random choice made after it, even if the sequence itself does nothing, so it matters
 where in a test you put a new one. In Lab 06, Part 1 you'll see this happen to `router_test`, and
 Lab 07 puts its new sequence at the end of `router_test` for this reason.

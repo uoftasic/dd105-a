@@ -4,7 +4,7 @@ This page lists what the labs need, where each piece comes from, and what change
 somewhere other than the course image.
 
 Every number and output on this course's pages comes from a run in the course image, IIC-OSIC-TOOLS
-2026.08. The workbench you set up in [IC101](https://uoftasic.com/ic101/) runs that image.
+2026.11. The workbench you set up in [IC101](https://uoftasic.com/ic101/) runs that image.
 Everything the labs need that the image doesn't have is in this repository, including the UVM
 library, so a clone builds without fetching anything. We checked every fact on this page on
 November 16, 2026, either in the image or against the source it names. The commands for installing
@@ -15,8 +15,8 @@ each block of them is marked *untested by us*.
 
 | Tool | In the course image | What the labs use it for |
 |---|---|---|
-| Verilator | 5.050 (`Verilator 5.050 2026-07-01 rev v5.050`) | builds every SystemVerilog testbench, through `labs/common/uvm.mk` |
-| Yices | 2.7.0, as `yices-smt2` | Verilator's constraint solver, called while a simulator runs |
+| Verilator | 5.054 (`Verilator 5.054 2026-11-01 rev v5.054`) | builds every SystemVerilog testbench, through `labs/common/uvm.mk` |
+| Yices | 2.8.0, as `yices-smt2` | Verilator's constraint solver, called while a simulator runs |
 | g++ | 13.3.0 | compiles the C++ that Verilator writes; Verilator was configured with it |
 | mold | 2.30.0 | the linker that the image's Verilator was configured to use (`-fuse-ld=mold`) |
 | ccache | 4.9.1 | keeps compiled C++ between builds, so a rebuild after a small edit takes about 25 s instead of about 100 s |
@@ -24,25 +24,25 @@ each block of them is marked *untested by us*.
 | Python | 3.12.3 | runs the graders in `labs/common`, which use only the standard library |
 | `verilator_coverage` | comes with Verilator | `make cov` merges and reads `coverage.dat` with it |
 | `vcd2fst` | from GTKWave, in `/foss/tools/bin` | `make waves` converts the simulator's VCD to FST with it |
-| Icarus Verilog, cocotb | 14.0 (devel), 2.0.1 | only Lab 01's cocotb testbench |
-| UVM | 2020-3.2 | in this repository (`third_party/uvm`), not in the image |
+| Icarus Verilog, cocotb | 14.0 (devel), 2.1.0 | only Lab 01's cocotb testbench |
+| UVM | 2020-3.2 | in this repository (`third_party/uvm`); the image's own copy is not used (see The UVM library, below) |
 
-The image is Ubuntu 24.04.4. It is published on Docker Hub as `hpretl/iic-osic-tools:2026.08`,
+The image is Ubuntu 24.04.5. It is published on Docker Hub as `hpretl/iic-osic-tools:2026.11`,
 and the course pins it by digest:
 
 ```text
-hpretl/iic-osic-tools@sha256:3c371645b19c6f6564dc8c7b21e39ad1c1833d274fe5b85639afe1ba9d7987e7
+hpretl/iic-osic-tools@sha256:bc8a36ad88a3c9a8edf24cb4fa97141aaa570e1243be50b28eb90f980498e380
 ```
 
 That digest names a multi-platform index, which lists a `linux/amd64` image and a `linux/arm64`
-image. We've run only the amd64 one. It is 3.76 GB to download (61 compressed layers) and 11.7 GB
+image. We've run only the amd64 one. It is 4.23 GB to download (63 compressed layers) and 11.9 GB
 once unpacked. The course's CI (`.github/workflows/labs.yml`) runs every lab in that amd64 image
 through `scripts/ci/in-image.sh`, which is a single `docker run` command with the course's limits of
 2 CPUs and 3 GB. From the top of a clone, with Docker and the image on your machine, this builds and
 runs Lab 01's UVM testbench the way the CI does:
 
 ```bash
-export IMAGE=hpretl/iic-osic-tools@sha256:3c371645b19c6f6564dc8c7b21e39ad1c1833d274fe5b85639afe1ba9d7987e7
+export IMAGE=hpretl/iic-osic-tools@sha256:bc8a36ad88a3c9a8edf24cb4fa97141aaa570e1243be50b28eb90f980498e380
 scripts/ci/in-image.sh make -C labs/lab-01-one-alu-two-testbenches
 ```
 
@@ -86,6 +86,13 @@ directly or through `uvm_hdl.c`. The Verilator back end is included only when `V
 defined, and Verilator's own makefile defines it. If you copy the library into another project, keep
 `LICENSE.txt` and `NOTICE.txt` with it, as the Apache License asks.
 
+The course image has a second copy of UVM 2020-3.2, the one Verilator 5.054 packs for its own
+regression tests, in `/foss/tools/verilator/share/uvm`, and every shell in the image sets
+`UVM_HOME` to that folder. It holds the whole library in two files, `uvm_pkg_dpi.svh` and
+`uvm_pkg_nodpi.svh`, and has no `uvm_pkg.sv`. `uvm.mk` ignores `UVM_HOME` from the environment
+and builds against `third_party/uvm/src`, so the file names in every UVM message on this course's
+pages stay the same. `make build UVM_HOME=<folder>` still picks another copy.
+
 ## Verilator options in `uvm.mk`
 
 Every lab's `Makefile` names its sources and includes `labs/common/uvm.mk`. The table below lists
@@ -117,13 +124,13 @@ they do in the workspace.
 Labs 06 and 07 use the register model's back door, which reaches signals through VPI, and Verilator
 lets VPI see a signal only if it is marked public. Each of those labs marks its signals one at a
 time in `tb/router_regs.vlt`, because the option that marks every signal public breaks the UVM build
-on Verilator 5.050. [The UVM register layer](register-layer.md#the-back-door) explains the back
+on Verilator 5.054. [The UVM register layer](register-layer.md#the-back-door) explains the back
 door and that file.
 
 ## The constraint solver
 
 Verilator hands every constrained `randomize()` to an external SMT solver, named by the environment
-variable `VERILATOR_SOLVER`. Verilator 5.050's documentation says that if the variable isn't set,
+variable `VERILATOR_SOLVER`. Verilator 5.054's documentation says that if the variable isn't set,
 it uses the solver supplied or found when Verilator was configured, or `z3 --in` if that is empty.
 In the course image the configured solver is empty (`verilator -V` prints `VERILATOR_SOLVER   = `)
 and `z3` isn't installed, so `uvm.mk` puts `VERILATOR_SOLVER="yices-smt2 --incremental"` in the
@@ -132,9 +139,10 @@ names isn't on your `PATH`, because without a solver every constrained `randomiz
 the run still passes.
 
 The build also bakes the solver into the simulator, as its default for a run that you start by hand
-rather than through `make`. Verilator 5.050 gets this wrong when the value has a space in it. It
+rather than through `make`. Verilator 5.054 gets this wrong when the value has a space in it. It
 writes `yices-smt2 --incremental` into the simulator as `yices-smt2\ --incremental`, which no shell
-can run, and a run that relies on that default fails with exit status 127. So `uvm.mk` runs
+can run. In a run that relies on that default, starting the solver fails with exit status 127,
+and every constrained `randomize()` returns 0. So `uvm.mk` runs
 Verilator with the variable unset and passes the default as a define of its own
 (`-DVM_SOLVER_DEFAULT`, in the table above).
 
@@ -148,11 +156,11 @@ $ make build VERILATOR_SOLVER="z3 --in"
 ========================================================================
  Without a solver every constrained randomize() returns 0, nothing is
  randomized, and the run still passes. Are you in the course image?
-make: *** [../common/uvm.mk:237: solver-check] Error 1
+make: *** [../common/uvm.mk:243: solver-check] Error 1
 ```
 
 Every constraint result in the course was measured with Yices, including Lab 03's experiments that
-compare Verilator 5.050 with what the standard says. We haven't run the labs with another solver.
+compare Verilator 5.054 with what the standard says. We haven't run the labs with another solver.
 
 Yices's README gives these commands for installing it on other systems (*untested by us*):
 
@@ -186,25 +194,25 @@ edit took 24 to 26 s
 
 ## Waves
 
-Verilator can write FST directly with `--trace-fst`, but its FST writer needs the header `lz4.h`,
-and the course image has no `/usr/include/lz4.h`, so that option doesn't work there. Instead,
-`uvm.mk` builds with `--trace-vcd`, and `make waves` converts the VCD file to FST with `vcd2fst`,
+Verilator can write FST directly with `--trace-fst`. Its FST writer needs the header `lz4.h`, which
+the 2026.08 image didn't have, so `uvm.mk` builds with `--trace-vcd`, and `make waves` converts the VCD file to FST with `vcd2fst`,
 which comes with GTKWave. Elsewhere, `make waves` needs `vcd2fst` on your `PATH`, and `make cov`
 needs `verilator_coverage`, which is installed with Verilator.
 
-## Verilator 5.050
+## Verilator 5.054
 
-Every expected output in the labs comes from Verilator 5.050, apart from the outputs of Lab 01's
-cocotb testbench, which runs on Icarus Verilog. The simulator's limits that the course teaches you
-to work around are also 5.050's: what `solve...before` and `dist` do, how coverage is counted, and
-which ways of driving a signal lose a nonblocking assignment. Another version may print different
-numbers, and it may fix a limit or add one. Verilator's install guide warns that distribution
+The expected outputs in the labs come from Verilator 5.054, apart from the outputs of Lab 01's
+cocotb testbench, which runs on Icarus Verilog. The guide pages say where 5.054 differs from the
+standard: how it spreads values once a `dist` or `solve...before` weights a selector, `sum()` on a
+dynamic array, and which ways of driving a signal lose a nonblocking assignment. Another version
+may print different numbers, and it may fix a limit or add one, so check a distribution by
+counting it, as Lab 03 does. Verilator's install guide warns that distribution
 packages "almost never have the most recent Verilator version" and recommends building from Git. If
 you use another version, run `make FULL=1` in `labs/common/selftest` first. It builds a small UVM
 testbench, runs every grader on it end to end, and fails if any of the nonblocking-assignment
 results that the course describes has changed.
 
-Verilator 5.050's install guide (`docs/guide/install.rst` at tag `v5.050`) gives these steps for
+Verilator 5.054's install guide (`docs/guide/install.rst` at tag `v5.054`) gives these steps for
 building it from Git on Ubuntu (*untested by us*):
 
 ```bash
@@ -233,7 +241,7 @@ make -j `nproc`  # Build Verilator itself (if error, try just 'make')
 sudo make install
 ```
 
-For this course, the last of the three checkout lines becomes `git checkout v5.050`. The guide
+For this course, the last of the three checkout lines becomes `git checkout v5.054`. The guide
 lists mold as optional (`sudo apt-get install mold`) and z3 as an optional solver for constraints
 (`sudo apt-get install z3`). The course uses Yices instead of z3 (see The constraint solver,
 above). It also notes that Verilator compiles in, as defaults, the values that `VERILATOR_ROOT`,
@@ -250,4 +258,4 @@ them to what you want before you run it.
 | The solver | `yices-smt2` on `PATH` | install Yices, or name another solver with `VERILATOR_SOLVER` |
 | ccache | used, because the image's Verilator was configured with it | install it before you build Verilator, or set `OBJCACHE=ccache` |
 | Waves | VCD converted with `vcd2fst` | `vcd2fst` on `PATH` for `make waves` |
-| Lab 01's cocotb half | cocotb 2.0.1 and Icarus Verilog 14.0 (devel) | other versions untested |
+| Lab 01's cocotb half | cocotb 2.1.0 and Icarus Verilog 14.0 (devel) | other versions untested |

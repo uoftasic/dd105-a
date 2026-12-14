@@ -32,7 +32,7 @@ Package: [`labs/lab-04-the-same-testbench-in-uvm/`](https://github.com/uoftasic/
   | After Part 3 | | |
   | After Part 4 | | |
 
-Time: about 2 h 30 min. On the course's 2 CPUs the first build took us 116 s, and the rebuilds
+Time: about 2 h 30 min. On the course's 2 CPUs the first build took us 101 s, and the rebuilds
 after each part's edits took 30 s and 31 s in Part 2, 105 s and 32 s in Part 3, and 105 s in
 Part 4.
 
@@ -47,18 +47,18 @@ Does the port do what the Lab 03 testbench did, and which of this lab's bugs doe
    make build
    ```
 
-   The banner says a cold build takes 1.5 to 2.5 minutes on 2 CPUs, and ours took 116 s. It ends
+   The banner says a cold build takes 1.5 to 2.5 minutes on 2 CPUs, and ours took 101 s. It ends
    with:
 
    ```text
-   - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
-   - Verilator: Built from 48.745 MB sources in 415 modules, into 26.168 MB in 2960 C++ files needing 156.586 MB
-   - Verilator: Walltime 116.774 s (elab=0.822, cvt=3.289, bld=111.863); cpu 5.279 s on 2 threads; allocated 339.555 MB
+   - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+   - Verilator: Built from 48.746 MB sources in 415 modules, into 21.271 MB in 2957 C++ files needing 0.016 MB
+   - Verilator: Walltime 100.477 s (elab=0.844, cvt=6.552, bld=92.372); cpu 8.404 s on 2 threads; allocated 875.375 MB
    ```
 
-   and then a line saying it built `build/sim` in 116 s, and a ccache line. Our ccache was empty
-   (`Hits: 0 / 38`). Yours already holds the builds of Labs 01 to 03, so the counts on your ccache
-   line will be higher. Write your build time in your table.
+   and then a line saying it built `build/sim` in 101 s, and a ccache line. Ours said
+   `Hits: 0 / 38`, because our ccache started empty. Yours holds the builds of Labs 01 to 03, so
+   the counts on your ccache line will differ. Write your build time in your table.
 
 2. While it builds, open the files in `tb/`. Apart from the top module, `router_tb_top.sv`, every
    piece of the Lab 03 testbench is in one of these four files, and most of its classes are now UVM
@@ -112,7 +112,7 @@ Does the port do what the Lab 03 testbench did, and which of this lab's bugs doe
    UVM_INFO labs/lab-04-the-same-testbench-in-uvm/tb/router_env_pkg.sv(224) @ 57655000: uvm_test_top.env.sb [SB] 1799 beats went to output 1, which nothing watches
    ```
 
-   ending in `ok: 0 UVM_ERROR, 0 UVM_FATAL   1.48 s`. The routes are written as in Lab 03, with
+   ending in `ok: 0 UVM_ERROR, 0 UVM_FATAL   1.81 s`. The routes are written as in Lab 03, with
    one character per route: `0` or `1` for the output, `-` for disabled. The `[DROP]` lines come
    from Lab 03's `DROP_CNT` check, which the scoreboard now does. It compares every read of
    `DROP_CNT` with the drops it predicted, and prints a line when they agree. That `make run` took
@@ -126,14 +126,14 @@ Does the port do what the Lab 03 testbench did, and which of this lab's bugs doe
    make cov
    ```
 
-   You should see `covergroup : 58.5% (24/41)`, and `41 covergroup bins, 24 hit at least once`,
+   You should see `covergroup :  76.0% (24/41)`, and `41 covergroup bins, 24 hit at least once`,
    followed by the 17 empty bins by name. They fall into four groups:
 
-   - seven that no test can hit, as you found in Lab 03: `full_x_empty`, `full_x_low`,
-     `full_x_at_8`, `out0_x_at_9`, `out0_x_high`, `out1_x_at_9` and `out1_x_high`;
-   - `cp_fate.full`, `full_x_at_9` and `full_x_high`: no packet was dropped as FULL;
-   - `out1_x_low` and `out1_x_at_8`: the scoreboard takes output 1's level as 0;
-   - `cp_level.high`, `noroute_x_empty`, `noroute_x_low`, `noroute_x_at_8` and `noroute_x_high`:
+   - seven that no test can hit, as you found in Lab 03: `<full,empty>`, `<full,low>`,
+     `<full,at_8>`, `<out0,at_9>`, `<out0,high>`, `<out1,at_9>` and `<out1,high>`;
+   - `cp_fate.full`, `<full,at_9>` and `<full,high>`: no packet was dropped as FULL;
+   - `<out1,low>` and `<out1,at_8>`: the scoreboard takes output 1's level as 0;
+   - `cp_level.high`, `<noroute,empty>`, `<noroute,low>`, `<noroute,at_8>` and `<noroute,high>`:
      the only NOROUTE drops are `close_holes()`'s packets for DST 1, one in each of the last two
      runs, and they met a level of 9.
 
@@ -157,10 +157,10 @@ Does the port do what the Lab 03 testbench did, and which of this lab's bugs doe
    You should see:
 
    ```text
-         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        1.5s
+         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        1.8s
    ------------------------------------------------------------------------
-     MISSED  tier 2  B06_disabled_route_forwards      0 UVM_ERROR, 0 UVM_FATAL        1.5s
-     MISSED  tier 5  B13_admission_checks_other_output 0 UVM_ERROR, 0 UVM_FATAL        1.5s
+     MISSED  tier 2  B06_disabled_route_forwards      0 UVM_ERROR, 0 UVM_FATAL        1.7s
+     MISSED  tier 5  B13_admission_checks_other_output 0 UVM_ERROR, 0 UVM_FATAL        1.6s
    ------------------------------------------------------------------------
     0 of 2 caught.
     Still hiding from this test:
@@ -355,7 +355,7 @@ What does B13 need from the stimulus, and does the scoreboard know enough to jud
    You should see:
 
    ```text
-         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        1.5s
+         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        1.7s
      caught  B13_admission_checks_other_output        50 UVM_ERROR                    0.1s
            UVM_ERROR [OUT] output 0: got e5 in cycle 142, expected 3f
            UVM_ERROR [OUT] output 0: got 90 in cycle 172, expected 73
@@ -400,12 +400,13 @@ makes them or the driver that sends them?
 
 2. Do the first Part 4 TODO: write `router_noroute_pkt`, which extends `router_pkt` and sends one
    packet in four to a disabled route. Give it its own constraint named `c_dst`. A constraint with
-   the same name as one in the parent class replaces the parent's, and Verilator 5.050 does that
+   the same name as one in the parent class replaces the parent's, and Verilator 5.054 does that
    as the standard says. Decide which packets go to a disabled route with a non-random bit that
-   `pre_randomize()` sets with `$urandom_range`, not with a `dist`. On this simulator a `dist`
-   draws its value first, and `randomize()` fails when another constraint rules that value out
-   (Lab 03, Part 3, line 3 of the experiments, and
-   [Constrained random on Verilator](../guide/constrained-random-on-verilator.md)). Every routing
+   `pre_randomize()` sets with `$urandom_range`, not with a `dist`. The standard promises a
+   `dist`'s weights only when no other constraint rules out some of its values, and here `c_dst`
+   does (see
+   [Constrained random on Verilator](../guide/constrained-random-on-verilator.md#weights-and-other-constraints)).
+   A bit drawn before the solver runs is one in four whatever the constraints are. Every routing
    table that `random_routes()` writes has at least one disabled route, so the constraint can
    always be met.
 
@@ -453,9 +454,9 @@ makes them or the driver that sends them?
    You should see:
 
    ```text
-         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        1.6s
+         ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        1.8s
    ------------------------------------------------------------------------
-     caught  tier 2  B06_disabled_route_forwards      50 UVM_ERROR                    0.4s
+     caught  tier 2  B06_disabled_route_forwards      50 UVM_ERROR                    0.5s
      caught  tier 5  B13_admission_checks_other_output 50 UVM_ERROR                    0.1s
    ------------------------------------------------------------------------
     2 of 2 caught.
@@ -513,9 +514,9 @@ makes them or the driver that sends them?
    make regress SEEDS="1 2 3 4 5"
    ```
 
-   You should see `25 ok  (25 runs)` and `covergroup : 82.9% (34/41)`. The stall test's FULL
-   drops hit the three bins of Part 1's second group: `cp_fate.full`, `full_x_at_9` and
-   `full_x_high`. The two bins of the third group, `out1_x_low` and `out1_x_at_8`, are hit because
+   You should see `25 ok  (25 runs)` and `covergroup :  93.0% (34/41)`. The stall test's FULL
+   drops hit the three bins of Part 1's second group: `cp_fate.full`, `<full,at_9>` and
+   `<full,high>`. The two bins of the third group, `<out1,low>` and `<out1,at_8>`, are hit because
    `level()` now gives output 1's real level. The five bins of the fourth group are hit too, now
    that `router_inject_test` sends packets to disabled routes while one output is stalled. The
    seven bins left empty are the seven that no test can hit, so this is as far as the percentage
@@ -542,16 +543,16 @@ Where did the lines go, compared with your Lab 03 testbench, and what did they b
    This lab's UVM testbench:
      file                      lines    code
      tb/router_ifs.sv             85      54
-     tb/router_agents_pkg.sv     495     359
-     tb/router_env_pkg.sv        305     214
+     tb/router_agents_pkg.sv     494     359
+     tb/router_env_pkg.sv        302     214
      tb/router_tests_pkg.sv      396     266
      tb/router_tb_top.sv          64      49
-     total                      1345     942
+     total                      1341     942
    ```
 
-   As shipped it was 1330 lines and 921 code lines, so the reference solution's edits added 21
-   code lines. With our Lab 03 solution in Lab 03's `tb/`, the `FILES:` part totals 1206 lines
-   and 789 code lines. Write your two totals, for this lab's testbench and for your Lab 03
+   As shipped it was 1326 lines and 921 code lines, so the reference solution's edits added 21
+   code lines. With our Lab 03 solution in Lab 03's `tb/`, the `FILES:` part totals 1243 lines
+   and 816 code lines. Write your two totals, for this lab's testbench and for your Lab 03
    testbench, in your notes.
 
 2. For each piece of your Lab 03 testbench, find the UVM piece that does its job, and write down

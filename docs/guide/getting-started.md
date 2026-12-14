@@ -46,20 +46,20 @@ work.
 
 ## Versions
 
-The course is pinned to the workbench image `hpretl/iic-osic-tools:2026.08`. These are the versions
+The course is pinned to the workbench image `hpretl/iic-osic-tools:2026.11`. These are the versions
 its tools report, and every exact number in the labs was recorded with them:
 
 | Tool | What its version check prints |
 |---|---|
-| Verilator | `Verilator 5.050 2026-07-01 rev v5.050` |
-| Icarus Verilog | `Icarus Verilog version 14.0 (devel) (s20260301-391-g64f13540-dirty)` |
-| cocotb | `2.0.1` |
-| Yices | `Yices 2.7.0` |
+| Verilator | `Verilator 5.054 2026-11-01 rev v5.054` |
+| Icarus Verilog | `Icarus Verilog version 14.0 (devel) (s20260301-1280-g587c0339-dirty)` |
+| cocotb | `2.1.0` |
+| Yices | `Yices 2.8.0` |
 | Surfer | `surfer 0.7.0 (git: v0.7.0)` |
 | UVM, in `third_party/uvm` | `Accellera:1800.2:UVM:2020.3.2`, at the start of every UVM run |
 
 You'll check the first five rows yourself in Lab 01, Part 1. Of the six, Verilator's version
-matters most, because much of the course depends on what 5.050 does and doesn't do. Where it
+matters most, because much of the course depends on what 5.054 does and doesn't do. Where it
 differs from the SystemVerilog standard, the labs and these pages say so at the point where you
 first meet the difference.
 
@@ -77,12 +77,12 @@ we measured for Lab 01 in the course image, on 2 CPUs of a shared machine:
 
 | Job | Wall time |
 |---|---|
-| The first build, with an empty compiler cache | 126 s |
-| A rebuild after a change inside one function | 27 s |
-| A rebuild after adding a member to a class | 108 s |
+| The first build, with an empty compiler cache | 94 s |
+| A rebuild after a change inside one function | 22 s |
+| A rebuild after adding a member to a class | 79 s |
 | One run of the random test, 2000 vectors | 1.2 s |
-| `make check-all`: the test against the correct ALU and three bugs | four runs of 1.1 s to 1.2 s |
-| The cocotb test on Icarus, for comparison | 23.0 s, and 0.4 s to build |
+| `make check-all`: the test against the correct ALU and three bugs | four runs of 1.1 s each |
+| The cocotb test on Icarus, for comparison | 14.3 s, and 1.2 s to build |
 
 The build prints its own estimate when it starts:
 
@@ -98,9 +98,9 @@ We ran it with the course folder mounted at `/w`, so on the workbench your paths
 `/foss/designs/modules/dd105-a` instead. While it builds, the terminal shows a `compiling` line for
 each C++ file in the build.
 
-Build times vary with the machine and with whatever else it's doing. Lab 01's own writeup records a
-first build of 102 s, and rebuilds of 26 s and 93 s for the same two kinds of change. So use the
-table to judge how long to wait, and don't expect your times to match it.
+Build times vary with the machine and with whatever else it's doing. Over five of our own runs on
+the same machine, the first build took 85 to 94 s. So use the table to judge how long to wait, and
+don't expect your times to match it.
 
 The two rebuild times differ because of what changed. A change inside a function body leaves most
 of the generated C++ as it was, so the compiler cache can supply the compiled copy of almost every
@@ -116,7 +116,7 @@ changing any of them never rebuilds anything.
 
 Each lab builds into its own `build/` folder. Verilator's folder of generated C++ comes to almost
 900 MB, and the build deletes it once the simulator is linked. So afterwards `build/` holds mainly
-the simulator, `build/sim`, which is about 47 MB, and the build's log. Each run gets a folder of its
+the simulator, `build/sim`, which is about 42 MB, and the build's log. Each run gets a folder of its
 own under `build/runs/`, named for the test, the seed and the bug, such as `alu_rand_test-s1-A03`.
 It holds `run.log` and, if you asked for them, the waves.
 
@@ -158,7 +158,7 @@ one-line verdict:
 A run that reports errors prints UVM's report summary first, then a `DD105: TEST FAILED` line with
 the error counts, then a `%Fatal` line from `dd105_base_test` saying
 `DD105: UVM counted errors, so the exit status is nonzero`. We put the `%Fatal` there on purpose,
-because on Verilator 5.050 a UVM run that reports errors would otherwise still exit with status 0,
+because on Verilator 5.054 a UVM run that reports errors would otherwise still exit with status 0,
 and `make` and the graders need a failing run to exit with a nonzero status.
 
 As in DD104, the graders accept your testbench only if it passes on the correct design and fails
@@ -183,7 +183,7 @@ its three bugs, so its first `make check-all` ends like this:
   The verdict above is FAIL, so this target exits non-zero and make
   prints an error line under this one. That is the verdict talking,
   not a broken Makefile.
-make: *** [../common/uvm.mk:300: check-all] Error 1
+make: *** [../common/uvm.mk:306: check-all] Error 1
 ```
 
 You'll see that last line often. It's `make` reporting the failed verdict, and it goes away once
@@ -270,7 +270,7 @@ different setup from this course's, so read them with the corrections below.
   two-state simulation is worth reading. Correction: it says that class-based SystemVerilog has
   minimal support and that UVM testbenches won't compile, and both claims are out of date. Every
   lab in this course builds a class-based SystemVerilog testbench, together with the whole UVM
-  library, on Verilator 5.050. In Lab 01 and in Labs 04 to 07 it's a UVM testbench, and in Labs 02
+  library, on Verilator 5.054. In Lab 01 and in Labs 04 to 07 it's a UVM testbench, and in Labs 02
   and 03 it's plain classes that a UVM test starts.
 - [UVM Installation](https://www.chipverify.com/uvm/uvm-installation): what a UVM library is and
   how you'd get one. You don't need to get one, because the course carries its own. The page puts

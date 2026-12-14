@@ -19,7 +19,7 @@ Package: [`labs/lab-02-a-class-testbench-without-uvm/`](https://github.com/uofta
   [specification](../reference/router-spec.md) open. You'll use its Packets, Routing and
   The outputs sections, and the stream rules under Valid/ready rules.
 
-Time: about 2 h. The three builds in it took us 90 s, 89 s and 86 s.
+Time: about 2 h. The three builds in it took us 92 s, 89 s and 86 s.
 
 ## Part 1: The starter
 
@@ -39,14 +39,14 @@ What does the shipped testbench do, and what does it check?
    make build
    ```
 
-   The banner estimates 1.5 to 2.5 minutes, and with an empty ccache it took us 90 s. It ends with:
+   The banner estimates 1.5 to 2.5 minutes, and it took us 92 s. It ends with:
 
    ```text
-   - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
-   - Verilator: Built from 48.403 MB sources in 393 modules, into 23.194 MB in 2538 C++ files needing 80.303 MB
-   - Verilator: Walltime 89.763 s (elab=0.694, cvt=2.551, bld=85.825); cpu 4.237 s on 2 threads; allocated 312.547 MB
+   - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+   - Verilator: Built from 48.404 MB sources in 393 modules, into 18.570 MB in 2536 C++ files needing 0.016 MB
+   - Verilator: Walltime 92.367 s (elab=0.752, cvt=5.198, bld=85.782); cpu 6.881 s on 2 threads; allocated 675.875 MB
    ========================================================================
-    built /w/labs/lab-02-a-class-testbench-without-uvm/build/sim in 90 s (48M; the 898M of generated C++ was deleted, SLIM=0 keeps it)
+    built /w/labs/lab-02-a-class-testbench-without-uvm/build/sim in 92 s (42M; the 875M of generated C++ was deleted, SLIM=0 keeps it)
     ccache:  Hits: 0 / 36 ( 0.00%)  Misses: 36 / 36 (100.0%)
    ========================================================================
     /w/labs/lab-02-a-class-testbench-without-uvm/build/sim is up to date.
@@ -54,7 +54,7 @@ What does the shipped testbench do, and what does it check?
 
    We ran it with the course folder mounted at `/w`, so your paths start with
    `/foss/designs/modules/dd105-a` instead. The ccache counts add up over every build in your
-   clone, Lab 01's included, so yours will be higher.
+   clone, Lab 01's included. Ours started empty, so yours will differ.
 
 3. While it builds, read the files in `tb/`. Each class has one job. The generator hands its
    packets to the driver through a mailbox, and each monitor hands the packets it sees to the
@@ -162,10 +162,7 @@ What goes into the router, and what comes out of output 0, packet by packet?
    wired to output 0's. Both have the same type, so one `monitor` class watches either. The
    clocking block samples with `#1step`, so after `@(vif.cb)` returns at a rising edge,
    `vif.cb.valid` is the value that `valid` had just before that edge, which the specification
-   calls its value in the cycle that the edge ends. The type is written out in full,
-   `virtual stream_mon_if`, and never through a `typedef`, because on Verilator 5.050, when a class
-   in a package reaches an interface through a typedef of its virtual interface type, the class
-   reads 0 from every clocking-block input, with no warning.
+   calls its value in the cycle that the edge ends.
 
 2. This is the golden router taking one packet on its input and delivering it on output 0:
 
@@ -203,9 +200,9 @@ What goes into the router, and what comes out of output 0, packet by packet?
    ```
 
    `make lint` ends with `0 warnings, by kind:` when your code is clean, and it prints any
-   syntax error with its line number. With the reference monitor the build took 89 s, nearly as
-   long as the first one, because filling in the empty task changed most of the C++ that
-   Verilator generates, and the ccache could reuse only 10 of the 36 compiled files.
+   syntax error with its line number. With the reference monitor the build took 89 s, close to a
+   full build, because filling in the empty task changed most of the C++ that Verilator
+   generates, and the ccache could reuse only 10 of the 36 compiled files.
 
 5. `+SHOW=5` makes each monitor print the first 5 packets it sees, with the time of the edge at
    which each packet's last beat moved. The clock period is 10 ns. Using the routing table `0110`

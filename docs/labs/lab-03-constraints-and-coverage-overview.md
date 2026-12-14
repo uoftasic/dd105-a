@@ -1,9 +1,9 @@
 # Lab 03: Constraints and coverage
 
 You'll add a covergroup to the Lab 02 testbench and use it to see what the testbench's random
-stimulus sends the router and what it never sends. Then you'll constrain the packet so that the
-simulator produces the length distribution you ask for. Last, you'll write stimulus that reaches
-the two coverage holes where this lab's two planted bugs are.
+stimulus sends the router and what it never sends. Then you'll constrain the packet to the length
+distribution the test plan asks for, and check by counting that the stimulus has it. Last, you'll
+write stimulus that reaches the two coverage holes where this lab's two planted bugs are.
 
 Package: [`labs/lab-03-constraints-and-coverage/`](https://github.com/uoftasic/dd105-a/tree/main/labs/lab-03-constraints-and-coverage)
 
@@ -34,8 +34,8 @@ Package: [`labs/lab-03-constraints-and-coverage/`](https://github.com/uoftasic/d
   cd labs/lab-03-constraints-and-coverage
   ```
 
-Time: about 1 h 30 min. On 2 CPUs, the lab's five builds took us 107 s (the first), 4 s (the one
-that stops in Part 2), 100 s, 89 s and 89 s, and `make traps` took 9 s.
+Time: about 1 h 30 min. On 2 CPUs, the lab's builds took us 92 s (the first), 80 s (Part 2),
+and about 90 s for each of the three rebuilds in Parts 3 and 4, and `make traps` took 9 s.
 
 ## Part 1: The testbench you start from
 
@@ -47,15 +47,14 @@ What does the starting testbench check, and does it catch this lab's two bugs?
    make build
    ```
 
-   With an empty ccache it took us 107 s (our other cold builds of this package took 94 to
-   110 s), and it ends with:
+   It took us 92 s, and it ends with:
 
    ```text
-   - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
-   - Verilator: Built from 48.441 MB sources in 400 modules, into 23.435 MB in 2578 C++ files needing 82.126 MB
-   - Verilator: Walltime 106.553 s (elab=0.708, cvt=2.588, bld=102.550); cpu 4.308 s on 2 threads; allocated 314.551 MB
+   - V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+   - Verilator: Built from 48.446 MB sources in 400 modules, into 18.795 MB in 2575 C++ files needing 0.016 MB
+   - Verilator: Walltime 92.345 s (elab=0.766, cvt=5.252, bld=85.682); cpu 6.936 s on 2 threads; allocated 683.750 MB
    ========================================================================
-    built /w/labs/lab-03-constraints-and-coverage/build/sim in 107 s (49M; the 905M of generated C++ was deleted, SLIM=0 keeps it)
+    built /w/labs/lab-03-constraints-and-coverage/build/sim in 92 s (43M; the 881M of generated C++ was deleted, SLIM=0 keeps it)
     ccache:  Hits: 0 / 36 ( 0.00%)  Misses: 36 / 36 (100.0%)
    ========================================================================
     /w/labs/lab-03-constraints-and-coverage/build/sim is up to date.
@@ -63,7 +62,8 @@ What does the starting testbench check, and does it catch this lab's two bugs?
 
    We ran it with the course folder mounted at `/w`; your paths start with
    `/foss/designs/modules/dd105-a` instead. The ccache counts add up over every build in your
-   clone, and yours already include the builds of Labs 01 and 02, so they'll be higher than ours.
+   clone, so yours include the builds of Labs 01 and 02. Ours started empty, so the two won't
+   match.
 
 2. While it builds, read the files in `tb/`. Most of them are Lab 02's:
 
@@ -105,20 +105,20 @@ What does the starting testbench check, and does it catch this lab's two bugs?
    UVM_INFO @ 0: reporter [RNTST] Running test router_rand_test...
    [PHASE] 1 of 4: routes 011-, 200 packets
    [DROP] DROP_CNT 00000000 as expected
-   [PHASE] 2 of 4: routes -10-, 200 packets
+   [PHASE] 2 of 4: routes -01-, 200 packets
    [DROP] DROP_CNT 00000000 as expected
-   [PHASE] 3 of 4: routes -01-, 200 packets
+   [PHASE] 3 of 4: routes 10--, 200 packets
    [DROP] DROP_CNT 00000000 as expected
-   [PHASE] 4 of 4: routes -011, 200 packets
+   [PHASE] 4 of 4: routes --01, 200 packets
    [DROP] DROP_CNT 00000000 as expected
    [DROP] DROP_CNT 00000000 as expected
-   [ENV] sent 800 packets (3578 beats); output 0 took 1405 beats and output 1 took 2173
-   [TRK] 800 packets: 321 to output 0, 479 to output 1, 0 NOROUTE, 0 FULL; the highest level a header saw was 2
-   [SB] 800 packets in, 321 predicted for output 0, 321 checked, 0 errors
+   [ENV] sent 800 packets (3643 beats); output 0 took 1511 beats and output 1 took 2132
+   [TRK] 800 packets: 339 to output 0, 461 to output 1, 0 NOROUTE, 0 FULL; the highest level a header saw was 2
+   [SB] 800 packets in, 339 predicted for output 0, 339 checked, 0 errors
    DD105: TEST PASSED
    ```
 
-   and last, `ok: 0 UVM_ERROR, 0 UVM_FATAL   0.63 s   log: build/runs/router_rand_test-s1/run.log`.
+   and last, `ok: 0 UVM_ERROR, 0 UVM_FATAL   0.74 s   log: build/runs/router_rand_test-s1/run.log`.
    The routes are written as Lab 02's `+ROUTES` was: one character per route, `0` or `1` for the
    output, `-` for disabled.
 
@@ -138,8 +138,8 @@ What does the starting testbench check, and does it catch this lab's two bugs?
    ```text
          ok  the golden design                        0 UVM_ERROR, 0 UVM_FATAL        0.7s
    ------------------------------------------------------------------------
-     MISSED  tier 2  B07_full_counted_on_disabled_route 0 UVM_ERROR, 0 UVM_FATAL        0.6s
-     MISSED  tier 3  B08_admission_off_by_one         0 UVM_ERROR, 0 UVM_FATAL        0.6s
+     MISSED  tier 2  B07_full_counted_on_disabled_route 0 UVM_ERROR, 0 UVM_FATAL        0.8s
+     MISSED  tier 3  B08_admission_off_by_one         0 UVM_ERROR, 0 UVM_FATAL        0.8s
    ------------------------------------------------------------------------
     0 of 2 caught.
     Still hiding from this test:
@@ -188,13 +188,23 @@ What does `router_rand_test` send the router, and which fates and levels does it
    | `cp_level` | `empty` for 0, `low` for `[1:7]`, `at_8`, `at_9`, `high` for `[10:16]` |
    | `x_fate_level` | `cross cp_fate, cp_level` |
 
-   Write every bin out by name, as `bins low = {[1:7]};`. An array of bins such as
-   `bins b[] = {[0:3]}` becomes a single bin on this simulator when its coverpoint is in a cross.
+   Write each bin out by name, as `bins low = {[1:7]};`. Have the values arrive as arguments of
+   `sample()`:
 
-   Write it first the way most examples write a covergroup in a class: keep the record in a member
-   (`pkt_fate rec;`), let the coverpoints read it (`cp_len: coverpoint rec.len { ... }`),
-   construct the covergroup in `new()` (`cg_pkt = new();`), and in `sample_pkt()` store the record
-   and call `cg_pkt.sample()`.
+   ```systemverilog
+   covergroup cg_pkt with function sample(int len, int dst, int fate, int level);
+   ```
+
+   with coverpoints on `len`, `dst`, `fate` and `level`. Construct it in `new()`
+   (`cg_pkt = new();`), and in `sample_pkt()` pass it the record's fields:
+
+   ```systemverilog
+   cg_pkt.sample(f.len, f.dst, int'(f.fate), f.level);
+   ```
+
+   This is the form the course uses for every covergroup in a class. The covergroup counts exactly
+   the values it was handed, and in Lab 04 a coverage subscriber gets each record in a call and
+   passes it on in the same way.
 
 3. Build it:
 
@@ -202,36 +212,10 @@ What does `router_rand_test` send the router, and which fates and levels does it
    make build
    ```
 
-   It stops after about 4 s with these two lines, and then prints them again under
-   `BUILD FAILED after 4 s`, with the source line they point at:
+   Adding a covergroup changes what the class holds, so expect a rebuild that costs close to a full
+   build; ours took 80 s.
 
-   ```text
-   %Warning-COVERIGN: labs/lab-03-constraints-and-coverage/tb/coverage.svh:16:24: Unsupported: 'covergroup' coverpoint referencing enclosing class member; ignoring covergroup '__vlAnonCG_cg_pkt'
-   %Error: Exiting due to 1 warning(s)
-   ```
-
-   with your own line and column. Verilator 5.050 doesn't support a coverpoint that reads a member
-   of the class the covergroup is in, and, as the warning says, it ignores the whole covergroup
-   instead. The course's build stops on any warning that it hasn't been told to ignore. If it
-   didn't, the build would finish without the covergroup, and you'd only find out from a coverage
-   report with no bins in it.
-
-4. Rewrite it so the values arrive as arguments of `sample()`:
-
-   ```systemverilog
-   covergroup cg_pkt with function sample(int len, int dst, int fate, int level);
-   ```
-
-   with coverpoints on `len`, `dst`, `fate` and `level`, and in `sample_pkt()`:
-
-   ```systemverilog
-   cg_pkt.sample(f.len, f.dst, int'(f.fate), f.level);
-   ```
-
-   Delete the `rec` member, then run `make build` again. Adding a covergroup changes what the class
-   holds, so expect a rebuild that costs close to a full build; ours took 100 s.
-
-5. Every run writes the hit count of every bin to `coverage.dat` in its run folder, and `make cov`
+4. Every run writes the hit count of every bin to `coverage.dat` in its run folder, and `make cov`
    merges every `coverage.dat` under `build/runs`, so delete the old runs first and then run the
    test and read its coverage:
 
@@ -241,170 +225,164 @@ What does `router_rand_test` send the router, and which fates and levels does it
    make cov
    ```
 
-   The coverage summary also lists line, toggle and other kinds at `0.0% ( 0/ 0)`, because this
-   build collects only covergroups. After them you should see:
+   The coverage summary also lists line and other kinds at `0.0% ( 0/ 0)`, because this build
+   collects only covergroups. After them you should see:
 
    ```text
-    verilator_coverage: covergroup : 46.3% (19/41)
+    verilator_coverage: covergroup :  61.0% (19/41)
    ------------------------------------------------------------------------
     41 covergroup bins, 19 hit at least once:
-     __vlAnonCG_cg_pkt.cp_dst                        4 of 4    bins hit
-     __vlAnonCG_cg_pkt.cp_fate                       2 of 4    bins hit
-     __vlAnonCG_cg_pkt.cp_len                        8 of 8    bins hit
-     __vlAnonCG_cg_pkt.cp_level                      2 of 5    bins hit
-     __vlAnonCG_cg_pkt.x_fate_level                  3 of 20   bins hit
+     router_tb_pkg::router_coverage::cg_pkt.cp_dst          4 of 4    bins hit
+     router_tb_pkg::router_coverage::cg_pkt.cp_fate         2 of 4    bins hit
+     router_tb_pkg::router_coverage::cg_pkt.cp_len          8 of 8    bins hit
+     router_tb_pkg::router_coverage::cg_pkt.cp_level        2 of 5    bins hit
+     router_tb_pkg::router_coverage::cg_pkt.x_fate_level    3 of 20   bins hit
    ```
 
    then the 22 empty bins by name: `cp_fate.noroute` and `full`, `cp_level.at_8`, `at_9` and
-   `high`, and 17 of the cross's bins. `__vlAnonCG_cg_pkt` is the name Verilator gives the
-   covergroup.
+   `high`, and 17 of the cross's bins. `router_tb_pkg::router_coverage::cg_pkt` is the covergroup
+   `cg_pkt` in the class `router_coverage` of the package `router_tb_pkg`, and a cross bin is named
+   after its two bins, as in `<out0,at_8>`.
 
-6. `build/coverage/bins.txt` has every bin with its count. Look at `cp_len`:
+5. `build/coverage/bins.txt` has every bin with its count. Look at `cp_len`:
 
    ```bash
    grep cp_len build/coverage/bins.txt
    ```
 
    ```text
-          260  __vlAnonCG_cg_pkt.cp_len.len1
-           50  __vlAnonCG_cg_pkt.cp_len.len2
-           58  __vlAnonCG_cg_pkt.cp_len.len3
-           38  __vlAnonCG_cg_pkt.cp_len.len4
-           51  __vlAnonCG_cg_pkt.cp_len.len5
-           34  __vlAnonCG_cg_pkt.cp_len.len6
-           39  __vlAnonCG_cg_pkt.cp_len.len7
-          270  __vlAnonCG_cg_pkt.cp_len.len8
+          265  router_tb_pkg::router_coverage::cg_pkt.cp_len.len1
+           42  router_tb_pkg::router_coverage::cg_pkt.cp_len.len2
+           51  router_tb_pkg::router_coverage::cg_pkt.cp_len.len3
+           35  router_tb_pkg::router_coverage::cg_pkt.cp_len.len4
+           45  router_tb_pkg::router_coverage::cg_pkt.cp_len.len5
+           38  router_tb_pkg::router_coverage::cg_pkt.cp_len.len6
+           44  router_tb_pkg::router_coverage::cg_pkt.cp_len.len7
+          280  router_tb_pkg::router_coverage::cg_pkt.cp_len.len8
    ```
 
-   Compare 260 and 270 with what you wrote down in step 1. Nothing in the packet says how often
+   Compare 265 and 280 with what you wrote down in step 1. Nothing in the packet says how often
    each kind should come out, so where does a third each come from?
 
    <details>
    <summary>Answer</summary>
 
    The standard makes an unconstrained `rand` enum uniform over its named values, so each of the
-   three kinds should come out about 267 times, and here they came out 260, 270 and 270. The six
-   lengths from 2 to 7 share `LEN_MID`'s 270, so each is about 45. The simulator did what the
-   standard says for this enum, although line 1 of Part 3's experiments shows an enum for which it
-   doesn't. A third of the packets are single beats and a third are 8 beats long only because the
-   enum has three names, and in Part 3 you give the kinds weights of your own.
+   three kinds should come out about 267 times, and here they came out 265, 255 and 280. The six
+   lengths from 2 to 7 share `LEN_MID`'s 255, so each is about 43. A third of the packets are
+   single beats and a third are 8 beats long only because the enum has three names. Nobody chose
+   that, and the router passed every one of them. The test plan asks for something else, which you
+   give the packet in Part 3.
 
    </details>
 
-7. Read the hides-behind lines that `make check-all` printed in Part 1. Which empty bins would a
+6. Read the hides-behind lines that `make check-all` printed in Part 1. Which empty bins would a
    packet hit if it met B08's condition, and which if it met B07's? And of the 41 bins, which can
    no test ever hit, and which can't this testbench hit?
 
    <details>
    <summary>Answer</summary>
 
-   B08 needs a packet admitted to output 0 at a level of exactly 8, which is `out0_x_at_8`. B07
+   B08 needs a packet admitted to output 0 at a level of exactly 8, which is `<out0,at_8>`. B07
    needs a NOROUTE drop while the output its route names holds more than 8 beats, which is
-   `noroute_x_at_9` or `noroute_x_high`.
+   `<noroute,at_9>` or `<noroute,high>`.
 
    Seven bins are impossible by the specification, because a FULL drop happens only at a level of
-   9 or more (`full_x_empty`, `full_x_low`, `full_x_at_8`), and a packet is admitted only at 8 or
-   less (`out0_x_at_9`, `out0_x_high`, `out1_x_at_9`, `out1_x_high`). This testbench can't hit two
-   more, `out1_x_low` and `out1_x_at_8`, because the tracker takes output 1's level as 0. Three
-   more, `cp_fate.full`, `full_x_at_9` and `full_x_high`, need a FULL drop, which the router can
+   9 or more (`<full,empty>`, `<full,low>`, `<full,at_8>`), and a packet is admitted only at 8 or
+   less (`<out0,at_9>`, `<out0,high>`, `<out1,at_9>`, `<out1,high>`). This testbench can't hit two
+   more, `<out1,low>` and `<out1,at_8>`, because the tracker takes output 1's level as 0. Three
+   more, `cp_fate.full`, `<full,at_9>` and `<full,high>`, need a FULL drop, which the router can
    make but no test in this lab asks for (Part 4 says why). So this testbench can reach 29 of the
    41 bins.
 
    Bins that this lab can't hit still count in the percentage, which is why you read the list of
-   bins rather than the percentage. Verilator's 46.3% is the number of bins hit over all 41 bins,
-   the cross's included. The standard's formula instead averages the coverage of the five items
-   (100, 100, 50, 40 and 15%), which gives 61%.
+   bins rather than the percentage. The `61.0%` follows the standard's formula, which averages the
+   coverage of the five items: 100, 100, 50, 40 and 15%. The `(19/41)` beside it counts bins: 19
+   of the 41 were hit, which would be 46.3%. Neither number can reach 100% in this lab however good
+   your stimulus is.
 
    </details>
 
-Check: `covergroup : 46.3% (19/41)`, and `len1` at 260.
+Check: `covergroup :  61.0% (19/41)`, and `len1` at 265.
 
-## Part 3: Constraints the simulator honours
+## Part 3: Weighting and checking the lengths
 
-How do you get the length distribution you ask for on this simulator, and how do you know you got
-it?
+How do you give the packet lengths the weights that the test plan asks for, and how do you know
+the stimulus has them?
 
-1. Open `traps/traps.sv`. It has six small experiments, numbered 1 to 6, and each one randomizes
-   two or three small classes many times. Lines 1 to 3 use the shapes of this lab's packet, and
-   lines 4 to 6 use shapes that a test might use. For each line it prints, write down what the
-   SystemVerilog standard says it should show.
-
-2. Run it. It builds with plain Verilator, without UVM, in seconds:
-
-   ```bash
-   make traps
-   ```
-
-   You should see:
-
-   ```text
-   1  three names, no constraint names kind    LEN_ONE  313  LEN_MID  348  LEN_MAX  339
-   1  four names, no constraint names op       OP_ADD  809  OP_SUB   74  OP_AND   64  OP_OR   53
-   1  four names, with op inside {...}         OP_ADD  254  OP_SUB  244  OP_AND  269  OP_OR  233
-   2  kind dist {LEN_ONE := 25, ...}           LEN_ONE  251  LEN_MID  227  LEN_MAX  522
-   2  kind dist {0 := 25, ...}                 LEN_ONE  262  LEN_MID  483  LEN_MAX  255
-   3  len dist {...} and len != 7              randomize() failed 72 times in 1000
-   3  kind dist {...}, len from kind, len != 7  randomize() failed 0 times in 1000
-   3  the same, with { len == 3; }             randomize() failed 478 times in 1000
-   3  the same, c_kind.constraint_mode(0)      randomize() failed 0 times in 1000
-   4  solve big before len                     big in 33 of 1000
-   4  the same without solve...before          big in 41 of 1000
-   5  lens.sum() == 8, dynamic array           randomize() failed 20 times in 20
-   5  lens.sum() == 8, fixed array of 8        randomize() failed 0 times in 20; the sum was 8 in 20
-   6  unique {a}, a is bit [3:0] a[4]          a value repeated in 315 of 1000
-   6  unique {w, x, y, z}                      a value repeated in 0 of 1000
-   ========================================================================
-    traps: build 4.4 s, run 4.3 s, seed 1; 1618 UNSATCONSTR warnings in build/traps/run.log
-   ========================================================================
-   ```
-
-   Each failed `randomize()` prints UNSATCONSTR warnings, which the target counts instead of
-   showing. Compare each line with what you wrote.
+1. The test plan asks for a quarter of the packets to be 1 beat long, half to be 2 to 7 beats
+   long, and a quarter to be 8 beats long. `rand_packet` in `tb/packet.svh` holds those weights as
+   `w_one`, `w_mid` and `w_max`, but no constraint uses them yet. Read `check_lengths()` in
+   `tb/env.svh`. It counts the packets that the generator randomized in each of the three groups,
+   and compares each count with what the weights ask for. Out of $n$ packets, a group whose share
+   of the weight is $p$ should get about $np$ of them, and the count's standard deviation is
+   $\sqrt{np(1-p)}$. The check reports an error when a count is more than 4 standard deviations
+   from $np$. For the 800 packets of `router_rand_test`, write down the count you expect in each
+   group and the range the check accepts.
 
    <details>
    <summary>Answer</summary>
 
-   1. The standard makes an unconstrained enum uniform over its names, so about 333 each for
-      three names and 250 each for four. The packet's three-name enum came out 313, 348 and 339.
-      The enum whose four names fill its two bits came out as its first name 809 times in 1000,
-      with no warning. With a constraint that names it, here an `inside` that allows all four
-      values, it came out 254, 244, 269 and 233 times. So give every `rand` enum a constraint that
-      names it, even one that allows every value.
-   2. Both should give about 250, 500 and 250. Written with the enum's names, the weight of 50
-      went to `LEN_MAX` (522) instead of `LEN_MID` (227); written as numbers, the weights landed
-      where they were written.
-   3. None of the four should fail, because `len != 7` leaves a value in every weighted range, and
-      with `len == 3` the solver should choose `kind` 1. Here a `dist` behaves as if it draws its
-      value first and only then solves the other constraints, so the call fails whenever another
-      constraint rules out the value it drew. On `len` itself, `len != 7` rules out one of the six
-      values that share the weight of 50, and 72 calls failed. With the weights on a selector,
-      `kind`, the length is solved inside whichever range was drawn, and none failed. But
-      `len == 3` rules out two kinds that hold half the weight, and 478 calls failed. Turning the
-      `dist` off with `c_kind.constraint_mode(0)` stops the failures.
-   4. With `solve big before len`, the standard has the solver choose `big` first, at 50/50, so
-      about 500. Without it, each of the 8 solutions is equally likely and `big` is 1 in 8, so
-      about 125. Here they gave 33 and 41, so in this experiment `solve...before` didn't move `big`
-      toward 500, and the solver doesn't choose evenly among the solutions either.
-      [Constrained random on Verilator](../guide/constrained-random-on-verilator.md) tries a
-      different shape, in which `solve...before` did change how often the variable it names first
-      came out, though not to the standard's numbers.
-   5. Both should work. `sum()` on a dynamic array can't be solved here and fails every time; on a
-      fixed-size array it works.
-   6. Neither should repeat a value. Here `unique` on an array isn't enforced. A value repeated in
-      315 of 1000 draws, about one in three, which is how often four random 4-bit values include a
-      repeat with no constraint at all. On separate variables `unique` works.
+   1 beat: $800 \times 0.25 = 200$, with a standard deviation of $\sqrt{200 \times 0.75} \approx 12.2$,
+   so 200 ± 49. 2 to 7 beats: 400, with $\sqrt{400 \times 0.5} \approx 14.1$, so 400 ± 57.
+   8 beats: 200 ± 49, as for 1 beat. A correct class lands outside 4 standard deviations about
+   once in 16,000 counts, so a count outside the range means that the weights aren't doing what
+   you meant.
 
    </details>
 
-3. Now fix the packet. In `rand_packet` in `tb/packet.svh`:
+2. Write the weights first the way the plan reads, as a single `dist` on `len`. In `rand_packet`:
 
    - make `len` a `rand` field;
-   - add weights `int unsigned w_one = 25, w_mid = 50, w_max = 25;` and a constraint `c_kind`
-     with a `dist` on `kind` whose values are written as the numbers 0 to 2, as in
-     `0 := w_one`. Weights in variables let a test change them before it calls `randomize()`;
-   - add a constraint `c_len` that chooses `len` from `kind`: `(kind == LEN_ONE) -> len == 1;`
-     and so on for 2 to 7 and for 8;
+   - add `constraint c_len { len dist {1 := w_one, [2:7] := w_mid, 8 := w_max}; }`;
    - in `post_randomize()`, delete the `case` that set `len`, so that only `build(1)` is left.
+
+   Then do the Part 3 TODO in `router_rand_test` in `tb/router_test_pkg.sv`: call
+   `e.check_lengths();` after the four phases. Build, and run the test:
+
+   ```bash
+   make build
+   rm -rf build/runs
+   make run
+   ```
+
+   The rebuild costs about as much as the last one. You should see the four phases, and then:
+
+   ```text
+   [LEN] 800 random packets, weights 25/50/25
+   [56715000] %Error: env.svh:164: Assertion failed in router_tb_pkg.env.check_lengths.unnamedblk4: 48 packets of 1 beat, expected 200 +- 49
+   [56715000] %Error: env.svh:164: Assertion failed in router_tb_pkg.env.check_lengths.unnamedblk4: 695 packets of 2 to 7 beats, expected 400 +- 57
+   [56715000] %Error: env.svh:164: Assertion failed in router_tb_pkg.env.check_lengths.unnamedblk4: 57 packets of 8 beats, expected 200 +- 49
+   ```
+
+   and the run ends with `FAIL: 1 UVM_ERROR, 3 assertions`. The scoreboard still checked every
+   packet without an error, so the router was fine. The stimulus wasn't what the plan asked for.
+   What did the `dist` do with the weight of 50?
+
+   <details>
+   <summary>Answer</summary>
+
+   In a `dist`, `:=` gives its weight to every value in a range, so each of the six lengths from
+   2 to 7 got a weight of 50. The weights add up to $25 + 6 \times 50 + 25 = 350$, and a single
+   beat gets $25/350$ of them, about 57 packets in 800; the lengths 2 to 7 get $300/350$, about
+   686. The counts were 48, 695 and 57. The operator `:/` divides its weight across a range
+   instead, so `[2:7] :/ w_mid` would give the six lengths 50 between them. Nothing failed to
+   solve and the scoreboard saw nothing wrong, so without a count of the lengths this mistake
+   would have gone unnoticed.
+
+   </details>
+
+3. Now put the weights on `kind`, and solve `len` from it:
+
+   - delete the `dist` on `len` from `c_len`, and add
+     `constraint c_kind { kind dist {LEN_ONE := w_one, LEN_MID := w_mid, LEN_MAX := w_max}; }`.
+     Each entry is a single value, so `:=` and `:/` mean the same here. You can write the values
+     as the numbers 0 to 2 instead, which the standard treats the same way;
+   - in `c_len`, choose `len` from `kind` instead: `(kind == LEN_ONE) -> len == 1;` and so on for
+     2 to 7 and for 8.
+
+   Fixing the `:=` would also have worked. The weights on `kind` name the three groups the plan
+   talks about, and a test can ask for a group by name, as in `randomize() with { kind == LEN_MAX; }`.
 
 4. Before you rebuild, write down how many of the 800 packets you expect in each `cp_len` bin. Then
    build, run and read the coverage:
@@ -418,39 +396,103 @@ it?
    ```
 
    The rebuild took 89 s. With the reference solution's `coverage.svh` and `packet.svh` you should
-   see:
+   see
 
    ```text
-          189  __vlAnonCG_cg_pkt.cp_len.len1
-          108  __vlAnonCG_cg_pkt.cp_len.len2
-          110  __vlAnonCG_cg_pkt.cp_len.len3
-           49  __vlAnonCG_cg_pkt.cp_len.len4
-           47  __vlAnonCG_cg_pkt.cp_len.len5
-           47  __vlAnonCG_cg_pkt.cp_len.len6
-           50  __vlAnonCG_cg_pkt.cp_len.len7
-          200  __vlAnonCG_cg_pkt.cp_len.len8
+   [LEN] 800 random packets, weights 25/50/25
+   [LEN]   1 beat       197    expected 200 +- 49
+   [LEN]   2 to 7 beats 397    expected 400 +- 57
+   [LEN]   8 beats      206    expected 200 +- 49
    ```
 
-   and the run's `[ENV]` line says `sent 800 packets (3398 beats)`. The three kinds came out 189,
-   411 and 200 times, close to the 200, 400 and 200 you asked for. Your own constraints may give
-   different counts with the same seed, but they should be about as close. If `len8` came out
-   near 400, look at line 2 of the experiments.
+   in the run, `ok: 0 UVM_ERROR, 0 UVM_FATAL`, and then:
 
-5. The six lengths from 2 to 7 share their kind's 411 packets, but not evenly: 108 and 110 for 2
-   and 3, and 47 to 50 for the rest. What does that tell you about a constraint such as
-   `len inside {[2:7]}`?
+   ```text
+          197  router_tb_pkg::router_coverage::cg_pkt.cp_len.len1
+          111  router_tb_pkg::router_coverage::cg_pkt.cp_len.len2
+           95  router_tb_pkg::router_coverage::cg_pkt.cp_len.len3
+           46  router_tb_pkg::router_coverage::cg_pkt.cp_len.len4
+           48  router_tb_pkg::router_coverage::cg_pkt.cp_len.len5
+           46  router_tb_pkg::router_coverage::cg_pkt.cp_len.len6
+           51  router_tb_pkg::router_coverage::cg_pkt.cp_len.len7
+          206  router_tb_pkg::router_coverage::cg_pkt.cp_len.len8
+   ```
+
+   Your own constraints may give different counts with the same seed, but `check_lengths()`
+   should pass.
+
+5. The six lengths from 2 to 7 share their group's 397 packets, but not evenly: 111 and 95 for 2
+   and 3, and 46 to 51 for the rest. Nothing in the class prefers one of the six. Is the
+   difference more than chance, and what does it tell you about `len inside {[2:7]}` on this
+   simulator?
 
    <details>
    <summary>Answer</summary>
 
-   The standard makes each of the six equally likely, about 68 each. This simulator's solver
-   favours some of them, as line 4 of the experiments also showed. A constraint says which values
-   are allowed, but on this simulator you can't rely on it for how often each one comes out, so
-   you count them in the coverage.
+   Nothing weights the six, so you'd expect about $397/6 \approx 66$ each, with a standard
+   deviation of $\sqrt{397 \times \frac{1}{6} \times \frac{5}{6}} \approx 7.4$. 111 is six
+   standard deviations above 66, and 46 is nearly three below, so the solver favours 2 and 3.
+   Verilator 5.054 spreads values evenly when no `dist` or `solve...before` is involved (Part 2's
+   unconstrained `kind` came out even), but here `len` is solved from a `kind` that a `dist`
+   chose, and within the range it doesn't choose evenly. The constraint says which lengths are
+   allowed; how often each one comes out is the solver's choice, so count it. `check_lengths()`
+   checks the three groups because that's what the test plan asks for. If your plan needed the
+   six lengths even, you'd count each of them, and on this simulator that check would fail.
 
    </details>
 
-Check: `len1` near 200, `len8` near 200, and the lengths from 2 to 7 adding up to near 400.
+6. Open `traps/traps.sv`. It has six more small experiments, numbered 1 to 6, each of which
+   randomizes a small class 1,000 times (20 times for the arrays in line 5). Experiments 2, 4 and 5
+   print two lines each. Experiments 1 to 3 use the
+   shape of this lab's packet, and 4 to 6 use shapes that a test might use. Each line prints
+   the counts, what the SystemVerilog standard leads you to expect, and `ok` or `OFF` from the same
+   4-standard-deviation test as `check_lengths()`. Before you run it, write down what you expect
+   each line to show. Then run it. It builds with plain Verilator, without UVM, in seconds:
+
+   ```bash
+   make traps
+   ```
+
+   You should see:
+
+   ```text
+   1  no constraint names kind            LEN_ONE  313  LEN_MID  348  LEN_MAX  339     expected 333 each       ok
+   2  kind dist {LEN_ONE := 25, ...}      LEN_ONE  254  LEN_MID  489  LEN_MAX  257     expected 250, 500, 250  ok
+   2  len 2 to 7 in those LEN_MID draws    130  120   52   56   72   59                expected 82 each        OFF
+   3  the same, with { len == 3; }        failed 0 times, LEN_MID in 1000              expected 0, 1000        ok
+   4  solve big before len                big in 527                                   expected 500            ok
+   4  the same without solve...before     big in 125                                   expected 125            ok
+   5  lens.sum() == 8, dynamic array      failed 20 times in 20                        expected 0              OFF
+   5  lens.sum() == 8, fixed array of 8   failed 0 times in 20, sum 8 in 20            expected 0, 20          ok
+   6  unique {a}, a is bit [3:0] a[4]     a value repeated in 0                        expected 0              ok
+   ```
+
+   Each failed `randomize()` prints UNSATCONSTR warnings, which the target counts instead of
+   showing. Compare each line with what you wrote.
+
+   <details>
+   <summary>Answer</summary>
+
+   1. The standard makes an unconstrained `rand` enum uniform over its names, about 333 each for
+      three names, which is what Part 2 showed.
+   2. A `dist` on `kind` gives 250, 500 and 250, written with the enum's names as here or with
+      numbers. The second line counts the lengths that `LEN_MID` draws got, and, as in step 5,
+      2 and 3 come out more often than the other four, so the line says `OFF`.
+   3. With `len == 3`, only `LEN_MID` allows the length, so every call should work and choose
+      `LEN_MID`. The `dist` is solved together with the other constraints, so a constraint that
+      rules out some of its values doesn't make the call fail.
+   4. With `solve big before len`, the standard has the solver choose `big` first, at 50/50, so
+      about 500. Without it, each of the 8 solutions is equally likely and `big` is 1 in 8, so
+      about 125. An implication says which values go together, not how often each comes out.
+   5. Both should work. Verilator can't solve `sum()` on a dynamic array, and fails every call; on
+      a fixed-size array it works. This line is a limit of the simulator, not of your constraint,
+      and Part 4's `fill_plan` uses a fixed array because of it.
+   6. `unique` forbids any two elements from being equal, so no draw should repeat a value.
+
+   </details>
+
+Check: the three `[LEN]` lines with no error, `len1` and `len8` near 200, and the lengths from 2
+to 7 adding up to near 400.
 
 ## Part 4: Close the two holes
 
@@ -465,9 +507,9 @@ What stimulus reaches B07's and B08's bins, and does the testbench catch the bug
 
    Any packets for an enabled route to output 0 whose lengths add up to 8 beats. Nothing leaves
    while the sink is stalled, so the level in the next header's cycle is 8, and a packet for that
-   route is admitted (`out0_x_at_8`, B08's bin) and raises the level to between 9 and 16. A packet
-   for a disabled route is then a NOROUTE drop at that level (`noroute_x_at_9` or
-   `noroute_x_high`, B07's bin), and the specification says it's never counted as FULL as well.
+   route is admitted (`<out0,at_8>`, B08's bin) and raises the level to between 9 and 16. A packet
+   for a disabled route is then a NOROUTE drop at that level (`<noroute,at_9>` or
+   `<noroute,high>`, B07's bin), and the specification says it's never counted as FULL as well.
 
    </details>
 
@@ -491,11 +533,10 @@ What stimulus reaches B07's and B08's bins, and does the testbench catch the bug
      `e.snk0.stall = 0;` and `e.drain();`.
 
    Both tests that call `close_holes()` check `DROP_CNT` after it returns, so `close_holes()`
-   doesn't need a check of its own. Build the fill packets with `rand_packet::make()`, not with
-   `randomize() with { len == n; }`. With Part 3's weights on, such a call fails whenever the
-   `dist` draws a kind whose range doesn't hold `n`, and in line 3 of the experiments the call
-   with `len == 3` failed 478 times in 1000. A `$display` that prints the plan's lengths will help
-   you read the waveform later.
+   doesn't need a check of its own. `randomize() with { len == n; }` would also give a packet of
+   `n` beats (line 3 of the experiments), but `make()` builds exactly the packet you ask for
+   without the solver, with its beats back to back. A `$display` that prints the plan's lengths
+   will help you read the waveform later.
 
 4. The list stops after the packet for DST 1, with output 0 still stalled and holding 9 to 16
    beats. Suppose it sent one more random packet for DST 0 there. What would the golden router do
@@ -542,7 +583,7 @@ What stimulus reaches B07's and B08's bins, and does the testbench catch the bug
    [SB] 5 packets in, 4 predicted for output 0, 4 checked, 0 errors
    ```
 
-   and `ok: 0 UVM_ERROR, 0 UVM_FATAL   0.03 s`. If the golden router doesn't pass here, read the
+   and `ok: 0 UVM_ERROR, 0 UVM_FATAL`. If the golden router doesn't pass here, read the
    first error in the log. The router is the golden one, so the error points at your stimulus.
 
 6. Run the graded test too, and read the coverage of both runs:
@@ -552,18 +593,18 @@ What stimulus reaches B07's and B08's bins, and does the testbench catch the bug
    make cov
    ```
 
-   With the reference solution you should see `covergroup : 58.5% (24/41)`, with 17 bins never
-   hit. Five of the 29 bins this testbench can reach are among them. Which are they, and what would
-   hit each one?
+   With the reference solution you should see `covergroup :  81.0% (26/41)`, with 15 bins never
+   hit. Three of the 29 bins this testbench can reach are among them. Which are they, and what
+   would hit each one?
 
    <details>
    <summary>Answer</summary>
 
-   The packet for DST 1 would hit `cp_level.at_9` and `noroute_x_at_9` if the random packet for
-   DST 0 before it were 1 beat long, so that output 0 held 9 beats. A packet for a disabled route
-   would hit `noroute_x_empty`, `noroute_x_low` or `noroute_x_at_8` if it arrived while output 0
-   held 0, 1 to 7 or 8 beats. Our packet for DST 1 arrived at a level of 11, so it hit
-   `noroute_x_high`.
+   `<noroute,empty>`, `<noroute,low>` and `<noroute,at_8>`. A packet for a disabled route would hit
+   them if it arrived while output 0 held 0, 1 to 7 or 8 beats. The only NOROUTE packet in each
+   run comes after output 0 has passed 8. In `router_rand_test`'s run the random packet for DST 0
+   was 1 beat long, so the packet for DST 1 arrived at a level of 9 and hit `<noroute,at_9>`; in
+   `router_fill_test`'s it was 3 beats, and the packet for DST 1 hit `<noroute,high>`.
 
    </details>
 
@@ -588,7 +629,7 @@ What stimulus reaches B07's and B08's bins, and does the testbench catch the bug
    the `$error`s themselves, as in Lab 02. `make run BUG=B07` shows the one that fired on B07:
 
    ```text
-   [54205000] %Error: env.svh:126: Assertion failed in router_tb_pkg.env.check_drops: DROP_CNT read 00000101, expected 00000001 (FULL_CNT 0, NOROUTE_CNT 1)
+   [54125000] %Error: env.svh:130: Assertion failed in router_tb_pkg.env.check_drops: DROP_CNT read 00000101, expected 00000001 (FULL_CNT 0, NOROUTE_CNT 1)
    ```
 
    `FULL_CNT` is bits 15:8, so the router counted the packet for DST 1 as NOROUTE and as FULL.
@@ -640,8 +681,9 @@ Check: `2 of 2 caught.`
 ## Finishing
 
 You're done when `make check-all` prints `2 of 2 caught.` with your own covergroup in
-`tb/coverage.svh`, your constraints in `tb/packet.svh` and your `close_holes()` in
-`tb/router_test_pkg.sv`.
+`tb/coverage.svh`, your constraints in `tb/packet.svh`, and the call to `check_lengths()` and your
+`close_holes()` in `tb/router_test_pkg.sv`. The golden run includes the length check, so a
+`2 of 2 caught.` also means your lengths passed it.
 
 Questions:
 
@@ -670,13 +712,27 @@ Questions:
 
    </details>
 
+3. Your first `c_len` in Part 3 gave the router the wrong mix of lengths, and the scoreboard
+   checked every packet without an error. Why couldn't it notice, and what did?
+
+   <details>
+   <summary>Answer</summary>
+
+   The scoreboard checks that the router did the right thing with each packet it was sent. Every
+   packet was legal, so the router handled each one correctly, and nothing the scoreboard looks
+   at was wrong. What was wrong was how often each length was sent, which only a count can show.
+   `check_lengths()` counted the lengths and compared each group with what the weights ask for,
+   with a tolerance wide enough that a correct class almost never fails it.
+
+   </details>
+
 Submit: nothing for this lab.
 
 ## Going further (optional)
 
 - Run `make traps SEED=2` and see which lines move. Then change a class in `traps/traps.sv`,
   predict its line, and run it again.
-- Hit the five reachable bins that Part 4 step 6 lists, and check with `make cov`.
+- Hit the three reachable bins that Part 4 step 6 lists, and check with `make cov`.
 
 Next on the [Course path](../index.md#course-path): the reading on the UVM skeleton, sequences,
 monitors and the factory, then Lab 04: The same testbench in UVM.

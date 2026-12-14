@@ -4,7 +4,7 @@
 //
 // It adds two things to a plain uvm_test, and nothing else:
 //
-// 1. A solver check in build_phase. On Verilator 5.050 a constrained
+// 1. A solver check in build_phase. On Verilator 5.054 a constrained
 //    randomize() needs an SMT solver. If Verilator can't start one, every
 //    randomize() returns 0, the variables keep their old values, and the run
 //    still passes. This check stops the run with UVM_FATAL [SOLVER] instead.
@@ -23,7 +23,7 @@
 //     vif.cb.valid <= 1;  @(vif.cb);  vif.cb.valid <= 0;
 //
 // rather than with plain nonblocking assignments such as vif.valid <= 1. On
-// this simulator (5.050), a module task that does "x <= 1; @(posedge clk);
+// this simulator (5.054), a module task that does "x <= 1; @(posedge clk);
 // x <= 0;" and is called in a loop keeps the 0 when the next call's 1 lands
 // in the same time step, so beats go missing; the standard, and Icarus, keep
 // the 1. Class code kept every assignment in every shape the selftest tries,

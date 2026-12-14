@@ -67,7 +67,7 @@ module tb_smoke;
 
   // Waveforms: smoke.vcd, or the file named by +vcd=<path>. The makefile
   // converts it to FST with vcd2fst, because Verilator's own FST writer
-  // needs lz4.h, which the course image doesn't have.
+  // needs lz4.h, which the 2026.08 image didn't have.
   initial begin
     string vcd;
     if (!$value$plusargs("vcd=%s", vcd)) vcd = "smoke.vcd";

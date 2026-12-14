@@ -7,14 +7,15 @@
 # scripts/ci/in-image.sh runs it in the course image, so every step below can
 # be rehearsed on any machine with Docker by running the same command.
 #
-# The image is the course image, hpretl/iic-osic-tools:2026.08, pinned by
-# digest, so CI runs the Verilator 5.050, Yices and g++ that every expected
-# output in the course came from. The UVM library is the copy in third_party/.
+# The image is the course image, hpretl/iic-osic-tools:2026.11, pinned by
+# digest, so CI runs the Verilator 5.054, Yices and g++ that every expected
+# output in the course came from. The UVM library is the copy in third_party/
+# (labs/common/uvm.mk ignores the image's UVM_HOME).
 # Each check runs with the course's limits of 2 CPUs and 3 GB, so a CI time
 # compares with the times on the lab pages, and a build that outgrows 3 GB
 # fails here as it would for a student.
 #
-# Disk: the image is 3.76 GB to download and 11.7 GB unpacked. GitHub
+# Disk: the image is 4.23 GB to download and 11.9 GB unpacked. GitHub
 # documents 14 GB of SSD for its standard Linux runners, which can't hold it,
 # so the job first removes preinstalled toolchains this course doesn't use,
 # with jlumbroso/free-disk-space pinned by commit, and then checks there is
@@ -22,12 +23,15 @@
 # course image) and over building Verilator here (a different binary from the
 # one students run).
 #
-# Time: one job, the checks one after another. Rehearsed on Nov 16, 2026, on a
-# local machine with the same commands and limits, every check passing: 29 min
-# 39 s with an empty ccache (16 builds of 82 to 123 s each), and 6 min
-# 42 s with the ccache that run left (every build 10 to 19 s), which is what
-# actions/cache gives every run after the first. Add the free-disk step and the
-# pull of the image, which a local rehearsal can't measure.
+# Time: one job, the checks one after another. Rehearsed on Nov 16, 2026, in
+# the 2026.08 image on a local machine with the same commands and limits,
+# every check passing: 29 min 39 s with an empty ccache (16 builds of 82 to
+# 123 s each), and 6 min 42 s with the ccache that run left (every build 10 to
+# 19 s), which is what actions/cache gives every run after the first. In the
+# 2026.11 image every check passed on Dec 8, 2026, in 28 min 27 s with an
+# empty ccache, on an otherwise idle machine (16 builds of 75 to 118 s).
+# Add the free-disk step and the pull of the image, which a local rehearsal
+# can't measure.
 #
 # The weekly run catches breakage from outside the repo: a digest Docker Hub
 # stops serving, or a change to GitHub's runners.
@@ -63,7 +67,7 @@ defaults:
     shell: bash   # bash -eo pipefail, so a failing check isn't hidden by tee
 
 env:
-  IMAGE: hpretl/iic-osic-tools@sha256:3c371645b19c6f6564dc8c7b21e39ad1c1833d274fe5b85639afe1ba9d7987e7
+  IMAGE: hpretl/iic-osic-tools@sha256:bc8a36ad88a3c9a8edf24cb4fa97141aaa570e1243be50b28eb90f980498e380
 
 jobs:
   reference-solutions:
@@ -86,7 +90,7 @@ jobs:
           tool-cache: false
           swap-storage: false
 
-      # 3.8 GB of download, 11.7 GB unpacked, and about 4 GB for one lab's
+      # 4.2 GB of download, 11.9 GB unpacked, and about 4 GB for one lab's
       # build at a time and the ccache.
       - name: Check there is room
         run: |

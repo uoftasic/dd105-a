@@ -11,11 +11,11 @@ its beats waited for `ready`. Its bins are `none` for 0 cycles, `short_wait` for
 `long_wait` for 4 to 20 and `stalled` for more than 20, and with Lab 04's sinks it reports:
 
 ```text
-         0  __vlAnonCG_cg_pkt.cp_len.oversize
-       257  __vlAnonCG_cg_wait.cp_wait.none
-         2  __vlAnonCG_cg_wait.cp_wait.short_wait
-        18  __vlAnonCG_cg_wait.cp_wait.long_wait
-        57  __vlAnonCG_cg_wait.cp_wait.stalled
+         0  router_env_pkg::router_coverage::cg_pkt.cp_len.oversize
+       257  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.none
+         2  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.short_wait
+        18  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.long_wait
+        57  router_env_pkg::router_wait_coverage::cg_wait.cp_wait.stalled
 ```
 
 Only two of the 334 packets had a longest wait of 1 to 3 cycles. Every other packet either went
@@ -118,12 +118,10 @@ then drives `ready` to 0 for the next cycle, and asks again in the middle of tha
 Lab 05's `out_ready_driver` has the same shape, and Part 3 asks you why it uses
 `try_next_item()`.
 
-On Verilator 5.050, a drive issued in the same time step as a clock edge, but after the sequencer
-has handed over an item, lands a cycle late. The labs found this, and the comment at the top of
-`tb/router_agents_pkg.sv` in Labs 04 to 07 records it. This is the second reason the driver's
-loop is split between the edge and the middle of the cycle; the first is to look at `valid` once
-it has settled. When the driver asks for items in the middle of the cycle and drives only from an
-edge, the handover and the drive happen in different time steps.
+The loop is split between the edge and the middle of the cycle so that the driver looks at `valid`
+only once it has settled. A drive through the clocking block in the time step of a clock edge, made
+after the edge, takes effect at that edge plus the output skew, even when the driver has just come
+back from `try_next_item()` (one of the probes in `labs/ref/probes` shows it).
 
 The rest of the loop counts the cycles the beat has been on offer, starting from the first cycle it
 appears, and sets `rdy` once the item's delay has gone by. You'll write that countdown for the
@@ -172,7 +170,7 @@ of the figure show. The values 9, 10 and 11 came up about twice as often as the 
 281 times out of 2,000 on seed 1, and 234, 235 and 260 on seed 2, where a uniform choice would
 give about 154 each). With `$urandom_range(12)` in place of `randomize()`, every value from 0 to
 12 came up between 137 and 180 times. The standard says that each value the constraint
-`delay <= 12` allows is equally likely, but Verilator 5.050's solver didn't pick them equally
+`delay <= 12` allows is equally likely, but Verilator 5.054's solver didn't pick them equally
 often. As in Lab 03, you can't rely on a constraint for how often each value comes out, so count
 what the stimulus actually produced. Lab 05's `out_ready_item` uses `randcase` in
 `pre_randomize()` to pick the range a delay comes from (0, 1 to 3, or 4 to 12), and leaves only

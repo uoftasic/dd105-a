@@ -40,27 +40,27 @@ package alu_pkg;
     bit [7:0] ALUout;
     bit       N, Z;
 
-    // The course names every rand enum in a constraint, because on Verilator
-    // 5.050 an enum that no constraint names can come out skewed, with no
-    // warning: an eight-value enum gave its first value 1778 times in 2000.
-    // For these six values `op inside {[ADD:SHR]}` isn't even either (it gave
-    // SHL and SHR about twice the share of the other four), so this is a
-    // dist with equal weights, which gave each operation about a sixth.
+    // Each operation about a sixth of the time. The course names every rand
+    // enum in a constraint, so the spread it should have is written in the
+    // class, where a reader can check it against a count. A dist with one
+    // range and the weight 1 gives each of the six values in the range the
+    // same weight (:= gives the weight to every value; :/ would share it out
+    // among them, which here comes to the same thing).
     constraint c_op { op dist {[ADD:SHR] := 1}; }
 
     // One vector in eight has A == B, because SUB rX, rX and NAND rX, rX are
     // how SimProc programs clear a register and write NOT, and uniform random
-    // operands would give A == B once in 256. The dist is on `same` rather
-    // than on A or B, because on Verilator 5.050 a dist on a variable that
-    // another constraint also names can make randomize() fail.
+    // operands would give A == B once in 256. The weight is on `same`, the
+    // question the test cares about, and B is solved from it, so a test can
+    // also ask for equal operands with randomize() with { same == 1; }.
     constraint c_same { same dist {1 := 1, 0 := 7}; same -> B == A; }
 
     function new(string name = "alu_item");
       super.new(name);
     endfunction
 
-    // A plain %s for the name: on Verilator 5.050, a %-4s here made every
-    // %02h after it drop its leading zero.
+    // A plain %s for the name: on Verilator 5.050 and 5.054, a %-4s here
+    // makes every %02h after it drop its leading zero.
     function string convert2string();
       return $sformatf("%s A=%02h B=%02h -> ALUout=%02h N=%0b Z=%0b",
                        op.name(), A, B, ALUout, N, Z);
@@ -133,9 +133,8 @@ package alu_pkg;
     endfunction
 
     // One vector per clock cycle, with valid low in a cycle that has none.
-    // try_next_item() comes before the wait for the clock edge: it returns
-    // late in its time step, and a vector driven after it would land a
-    // cycle late.
+    // The driver asks for the next vector before it waits for the clock
+    // edge, so at the edge it knows whether the cycle has one.
     task run_phase(uvm_phase phase);
       vif.drv_cb.valid <= 0;
       forever begin

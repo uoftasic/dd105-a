@@ -172,9 +172,9 @@ driver's lines is left out):
 
 The directed sequence never calls `randomize()`. It sets `op`, `A` and `B` by hand between
 `start_item()` and `finish_item()`, which is the simplest way to send exactly the item you mean.
-On this simulator, `randomize() with { ... }` fails when its inline constraint rules out the entry
-that a `dist` picked, and setting the fields by hand is also how the course avoids those failures
-(see [Constrained random on Verilator](constrained-random-on-verilator.md)).
+`randomize() with { ... }` also works when the item has a `dist` (see
+[Constrained random on Verilator](constrained-random-on-verilator.md)), but it leaves the fields
+you didn't name to the solver.
 
 A test starts sequences too. Lab 04's base test writes a register by starting a one-item sequence
 on the APB agent's sequencer:
@@ -196,19 +196,17 @@ That works because the APB driver fills in the item's `rdata` before it calls `i
 ## Driving from a clock edge
 
 Lab 04's drivers wait for a clock edge before their first drive of an item, as the example's driver
-does with `@(vif.drv_cb)` straight after `get_next_item()`. They do it because of a timing problem
-in this simulator that turned up while the course's reference testbench was being written
-([`labs/ref/README.md`](https://github.com/uoftasic/dd105-a/tree/main/labs/ref), "A
-clocking-block drive after an NBA-region wait"). `try_next_item()` doesn't return until the
-nonblocking assignments of its time step have been made. If the driver then issues a drive through
-the clocking block in that same time step, and the time step is a clock edge, the drive takes
-effect at the next edge instead of this one. The same thing happens to Lab 04's drivers, which use
-`get_next_item()`, when the sequencer hands one of them an item in the time step of an edge and the
-driver drives straight away. Waiting for an edge after getting the item puts every drive at
-the start of a time step. Lab 01's driver calls `try_next_item()` instead of `get_next_item()`,
-and it too asks for the item before it waits for the edge.
+does with `@(vif.drv_cb)` straight after `get_next_item()`. That way every item starts right after
+an edge, wherever in the cycle the sequencer handed it over. A drive through the clocking block
+issued in the time step of an edge, after the edge, takes effect at that edge plus the output skew,
+even right after `try_next_item()`, which doesn't return until the nonblocking assignments of its
+time step have been made. The reference testbench has a probe that shows it
+([`labs/ref/README.md`](https://github.com/uoftasic/dd105-a/tree/main/labs/ref), "A clocking-block
+drive after an NBA-region wait"). Lab 01's driver also asks for its item before it waits for the
+edge, but with `try_next_item()`, which comes back in the same time step whether or not the
+sequencer has one, so at the edge it knows whether the cycle has a vector.
 
-Drive through the clocking block too, as every driver on this page does. On Verilator 5.050,
+Drive through the clocking block too, as every driver on this page does. On Verilator 5.054,
 a module-level task that does `x <= 1; @(posedge clk); x <= 0;` loses some of its assignments when
 it's called in a `repeat` loop. Class drivers kept every assignment in every shape that the course
 tried. Use the clocking block anyway, because it gave the right result in every shape, and it
@@ -246,9 +244,10 @@ doesn't depend on the order in which Verilator commits two nonblocking assignmen
    <details>
    <summary>Answer</summary>
 
-   No. `router_pkt` has a `dist` on `kind`, and on this simulator an inline constraint that rules
-   out the entry that the `dist` picked makes the call fail. `len == n` rules out two of the three
-   kinds. So `close_holes()` makes its fill packets by hand with `router_pkt::make()`, and it sends
+   It could: `len == n` is solved together with the `dist` on `kind`, so each call gives an
+   `n`-beat packet. But the solver still chooses the packet's data, and `make()` builds exactly
+   the packet the plan describes without it. So `close_holes()` makes its fill packets by hand
+   with `router_pkt::make()`, and it sends
    each one with Lab 04's `router_one_seq`, a sequence that only calls `start_item()` and
    `finish_item()`.
 

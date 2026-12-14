@@ -4,12 +4,10 @@ DD105-A: functional coverage you can read.
     make cov          every coverage.dat under build/runs, merged and reported
     (make regress     ends with the same report for the runs it just did)
 
-On Verilator 5.050 the percentages a covergroup reports for itself do not
-follow the standard's formula (crosses, ignore_bins and option.weight all
-change it), and type-level get_coverage() returns 0. The per-bin hit counts in
-coverage.dat are right. So this report merges the coverage.dat files with
-verilator_coverage and lists every covergroup bin with its count, empty bins
-first: an empty bin is a question about your stimulus.
+A percentage says how much was hit, not what was missed. So this report
+merges the coverage.dat files with verilator_coverage and lists every
+covergroup bin with its count, empty bins first: an empty bin is a question
+about your stimulus.
 """
 
 import argparse
@@ -81,10 +79,11 @@ def report(run_dirs_or_dats, out_dir, empty_limit=40):
         groups.setdefault(point or name, []).append((b or name, n, f))
 
     lines = []
+    width = max([44] + [len(point) for point in groups])
     for point in sorted(groups):
         items = groups[point]
         hit = sum(1 for _, n, _ in items if n > 0)
-        lines.append(f"  {point:<44} {hit:>4} of {len(items):<4} bins hit")
+        lines.append(f"  {point:<{width}} {hit:>4} of {len(items):<4} bins hit")
     empty = [(point, b) for point in sorted(groups) for b, n, _ in groups[point] if n == 0]
 
     for l in summary:

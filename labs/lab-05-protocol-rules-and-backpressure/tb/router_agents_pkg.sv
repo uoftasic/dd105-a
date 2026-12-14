@@ -22,15 +22,8 @@
 // APB transfer, how long each output beat waited, and an output agent whose
 // driver answers each beat from its sequence (Part 3 of the lab).
 //
-// Every virtual interface is written out in full (`virtual stream_src_if`),
-// never through a typedef: on this simulator (5.050) a class in a package that
-// reaches an interface through a typedef reads 0 from every clocking-block
-// input, with no warning (labs/ref/README.md has the probe).
-//
 // Every driver waits for a clock edge, @(vif.cb), before its first drive of an
-// item. A drive issued in the same time step as an edge but after the
-// sequencer handed over the item lands a cycle late on this simulator, and
-// starting from the edge avoids that.
+// item, so an item starts at an edge whenever the sequencer hands it over.
 
 package router_agents_pkg;
   import uvm_pkg::*;
@@ -65,9 +58,9 @@ package router_agents_pkg;
     // The bit is picked with a shift because the index, hdr_dst, is random.
     constraint c_dst { ((route_en >> hdr_dst) & 4'h1) == 4'h1; }
 
-    // How often each kind comes out, in parts of the total. A dist written
-    // with the enum's names put its weights on the wrong values on this
-    // simulator (Lab 03, traps line 2), so its values are numbers.
+    // How often each kind comes out, in parts of the total. The values 0, 1,
+    // 2 (and 3) of the dist are the kinds LEN_ONE, LEN_MID, LEN_MAX (and
+    // LEN_OVER).
     int unsigned w_one = 25, w_mid = 50, w_max = 25, w_over = 0;
     constraint c_kind { kind dist {0 := w_one, 1 := w_mid, 2 := w_max, 3 := w_over}; }
     constraint c_len  { (kind == LEN_ONE)  -> len == 1;
@@ -260,8 +253,9 @@ package router_agents_pkg;
   // beat appears (pre_ready), or it rises once the beat has been on offer for
   // delay cycles after the first. The delay's range is drawn in
   // pre_randomize() with randcase, and the solver picks the delay inside it.
-  // A dist on delay would fail on this simulator as soon as a sequence
-  // constrained delay as well, with randomize() with {...} (Lab 03, Part 3).
+  // A dist on dsel would weight the ranges right on Verilator 5.054 but
+  // leave the delays inside a range uneven (labs/ref/probes/dist_weights.sv
+  // shows the same for packet lengths).
   class out_ready_item extends uvm_sequence_item;
     `uvm_object_utils(out_ready_item)
     bit               pre_ready;   // out_ready is already 1 when the beat appears

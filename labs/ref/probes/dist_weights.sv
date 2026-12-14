@@ -1,6 +1,8 @@
 // Weights 20/50/20/10 on a selector that picks a packet length, 1,000 draws
 // each. The same class four ways: the selector's values as an enum, as
 // package localparams, as literals, and drawn with randcase instead of dist.
+// The last two lines count lengths 2 to 7, which nothing weights, among the
+// draws of the middle kind.
 package dp;
   typedef enum bit [1:0] {E_ONE, E_MID, E_EIGHT, E_OVER} kind_e;
   localparam bit [1:0] K_ONE = 2'd0, K_MID = 2'd1, K_EIGHT = 2'd2, K_OVER = 2'd3;
@@ -43,19 +45,21 @@ endpackage
 module top;
   import dp::*;
   initial begin
-    int e[4], n[4], l[4], r[4], fails = 0;
+    int e[4], n[4], l[4], r[4], lm[8], rm[8], fails = 0;
     enum_sel es = new(); named_sel ns = new(); literal_sel ls = new(); randcase_sel rs = new();
     repeat (1000) begin
       if (!es.randomize()) fails++; e[es.kind]++;
       if (!ns.randomize()) fails++; n[ns.kind]++;
-      if (!ls.randomize()) fails++; l[ls.kind]++;
-      if (!rs.randomize()) fails++; r[rs.kind]++;
+      if (!ls.randomize()) fails++; l[ls.kind]++; if (ls.kind == 1) lm[ls.len]++;
+      if (!rs.randomize()) fails++; r[rs.kind]++; if (rs.kind == K_MID) rm[rs.len]++;
     end
     $display("enum values, dist:       %0d %0d %0d %0d", e[0], e[1], e[2], e[3]);
     $display("localparam values, dist: %0d %0d %0d %0d", n[0], n[1], n[2], n[3]);
     $display("literal values, dist:    %0d %0d %0d %0d", l[0], l[1], l[2], l[3]);
     $display("randcase:                %0d %0d %0d %0d", r[0], r[1], r[2], r[3]);
     $display("randomize() failures:    %0d", fails);
+    $display("lengths 2-7, literal dist: %0d %0d %0d %0d %0d %0d", lm[2], lm[3], lm[4], lm[5], lm[6], lm[7]);
+    $display("lengths 2-7, randcase:     %0d %0d %0d %0d %0d %0d", rm[2], rm[3], rm[4], rm[5], rm[6], rm[7]);
     $finish;
   end
 endmodule

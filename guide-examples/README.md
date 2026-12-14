@@ -3,7 +3,7 @@
 This folder holds the SystemVerilog examples that the guide pages in `docs/guide/` quote. Each
 folder belongs to one page and has the page's name. Every folder has a `Makefile` that includes
 the labs' shared [`labs/common/uvm.mk`](../labs/common/README.md), so it builds with Verilator
-5.050 and the UVM library in `third_party/uvm`, needs the course image and nothing else, and has
+5.054 and the UVM library in `third_party/uvm`, needs the course image and nothing else, and has
 the same targets as a lab (`make build`, `make run`, `make seeds`, `make lint`, `make clean` and
 the rest). One build serves every test in a folder, and `UVM_TESTNAME` picks the test when you
 run.
@@ -22,8 +22,8 @@ folders in turn, in the order of the sections below, and `make -C guide-examples
 CPUs.
 
 In a fresh clone with an empty ccache, in the course image with 2 CPUs and 3 GB,
-`make -C guide-examples` built all fifteen in 24 min (1,439 s). Each build took 82 to 106 s, and
-the ccache held 1.5 GB at the end. After `make clean`, with the ccache warm, the six examples from
+`make -C guide-examples` built all fifteen in 19 min (1,152 s). Each build took 71 to 82 s, and
+the ccache held 1.6 GB at the end. After `make clean`, with the ccache warm, the six examples from
 `constrained-random-on-verilator` to `the-factory-and-config-db` rebuilt in 13 to 32 s each. A run
 takes under two seconds.
 
@@ -35,17 +35,17 @@ writeup. *Getting started* quotes a run of Lab 01's own targets in
 
 ```bash
 make clean-cache && make clean
-make build                          # the first build, 126 s
-make run                            # ok: 0 UVM_ERROR, 0 UVM_FATAL   1.18 s
+make build                          # the first build, 94 s
+make run                            # ok: 0 UVM_ERROR, 0 UVM_FATAL   1.15 s
 make check-all                      # 2 of 3 caught, then make's error line
-make cocotb                         # build 0.4 s, run 23.0 s
+make cocotb                         # build 1.2 s, run 14.3 s
 make clean
 ```
 
 and the version checks from Lab 01, Part 1. The two rebuild times came from two one-line edits to
 `tb/alu_pkg.sv` in a scratch copy, each undone afterwards: `repeat (3)` changed to `repeat (4)` in
-`alu_base_test::run_phase()` (27 s), and an `int unsigned n_extra;` member added to
-`alu_scoreboard` (108 s).
+`alu_base_test::run_phase()` (22 s), and an `int unsigned n_extra;` member added to
+`alu_scoreboard` (79 s).
 
 ## from-cocotb-to-systemverilog-classes
 
@@ -124,15 +124,15 @@ make build
 make run UVM_TESTNAME=cr_item_test            # ends in BROKEN on purpose: one randomize() fails
 make run UVM_TESTNAME=cr_item_test SEED=2
 make run UVM_TESTNAME=cr_enum_test
-make run UVM_TESTNAME=cr_dist_test            # ends in BROKEN on purpose: the failures it counts
+make run UVM_TESTNAME=cr_dist_test
 make run UVM_TESTNAME=cr_solve_test
 make run UVM_TESTNAME=cr_item_test VERILATOR_SOLVER="z3 --in"    # make refuses: no z3
 ( cd build && VERILATOR_SOLVER="z3 --in" ./sim +UVM_TESTNAME=cr_item_test )   # UVM_FATAL [SOLVER]
 make clean
 ```
 
-The page also quotes Lab 03's `make traps` (in `labs/lab-03-constraints-and-coverage`), which
-printed the same lines as the lab's writeup.
+The page also quotes Lab 03's `make traps` (in `labs/lab-03-constraints-and-coverage`), with the
+same lines as the lab's writeup.
 
 ## functional-coverage-you-can-read
 
@@ -143,11 +143,13 @@ A covergroup on ALU vectors, and two small covergroups that show how Verilator c
 cd guide-examples/functional-coverage-you-can-read
 make build
 make run UVM_TESTNAME=cov_plain_test
-make cov                                      # 82.9% (34/41), and the 7 empty bins
+make cov                                      # 97.2% (43/47), and the 5 empty bins
 rm -rf build/runs
 make run UVM_TESTNAME=cov_biased_test
 make cov                                      # x_op_eq 12 of 12
-make build VFLAGS=+define+CG_MEMBER BUILD_DIR=$PWD/build/member   # stops with COVERIGN
+make build VFLAGS=+define+CG_MEMBER BUILD_DIR=$PWD/build/member   # cp_op as a member coverpoint
+make run UVM_TESTNAME=cov_plain_test VFLAGS=+define+CG_MEMBER BUILD_DIR=$PWD/build/member
+make cov BUILD_DIR=$PWD/build/member          # cp_op counts the same as the plain build's
 make clean
 ```
 
@@ -313,7 +315,7 @@ This page has no example of its own. It quotes runs of Lab 07's starter package 
 `./run-all.sh`, run from this folder, covers the last five examples above, from
 `assertions-for-interface-rules` to `regressions-and-seeds`. It rebuilds each of them from a clean
 `build/`, runs every command in their tables and prints the lines the pages quote. It took 1 min
-49 s with a warm ccache; with an empty one, add the five cold builds of about 100 s each.
+33 s with a warm ccache; with an empty one, add the five cold builds of about 80 s each.
 
 ## Figures
 

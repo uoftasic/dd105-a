@@ -1,4 +1,4 @@
-// SELFTEST -- the Verilator 5.050 nonblocking-assignment trap, and where it
+// SELFTEST -- the Verilator 5.054 nonblocking-assignment trap, and where it
 // does not reach. After labs/common/solutions/verilator_nba_repro.sv on the
 // router branch, which found it.
 //
@@ -6,9 +6,9 @@
 // times back to back. Each "<= 1" runs after the previous "<= 0", in the same
 // time step, so by the standard the signal stays high: 3 of 3 edges.
 //
-//   a  module task, called in a loop from an initial block    5.050: 1 of 3
-//   b  the same module task, three calls written out           5.050: 3 of 3
-//   c  class loop driving vif.c <= through a virtual interface 5.050: 3 of 3
+//   a  module task, called in a loop from an initial block    5.054: 1 of 3
+//   b  the same module task, three calls written out           5.054: 3 of 3
+//   c  class loop driving vif.c <= through a virtual interface 5.054: 3 of 3
 //   g  interface task that loops over its beats, called from a class: 3 of 3
 //
 // Icarus 14.0 gives 3 of 3 for a and b. In a, the two assignments are the

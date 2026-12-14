@@ -1,6 +1,6 @@
 // File: verilator_nba_repro.sv
 //
-// On Verilator 5.050, two nonblocking assignments to one signal in the same
+// On Verilator 5.050 and 5.054, two nonblocking assignments to one signal in the same
 // time step are committed in source order, not in the order they ran, when a
 // timing control separates the two statements. xfer() raises a, waits for an edge
 // and lowers it, the way a module-level driver task in a directed testbench does.
@@ -10,12 +10,13 @@
 // called from a class, and in UVM drivers gave 3 of 3; three calls written out
 // one after another also gave 3 of 3 (../selftest/nba/nba_repro.sv pins them all).
 //
-// Observed in asic-edu/gui-rig:2026.08, from this folder:
+// Observed in hpretl/iic-osic-tools:2026.11, from this folder:
 //   $ verilator --binary --timing verilator_nba_repro.sv
 //   $ obj_dir/Vverilator_nba_repro  ->  a high at 1 of 3 edges (LRM: 3)
 //   $ iverilog -g2012 -o nba.vvp verilator_nba_repro.sv && vvp -n nba.vvp
 //                                   ->  a high at 3 of 3 edges (LRM: 3)
-// (Verilator 5.050 rev v5.050; Icarus Verilog 14.0 devel.)
+// (Verilator 5.054 rev v5.054; Icarus Verilog 14.0 devel. The 2026.08
+// image's Verilator 5.050 gave 1 of 3 as well.)
 // A comment line must not start with the word "verilator": Verilator reads
 // it as a pragma and stops with BADVLTPRAGMA.
 //

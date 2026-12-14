@@ -14,7 +14,7 @@ planted bugs come from [`../common`](../common/README.md).
 Run it in the course image, from this folder:
 
 ```bash
-make build                                   # the simulator (130 s the first time, on 2 CPUs)
+make build                                   # the simulator (about 120 s the first time, on 2 CPUs)
 make run                                     # router_test on the golden router
 make regress                                 # every test in TESTS on seeds 1 to 10, then the coverage
 make new && make hunt && make verdict        # a mystery bug from all 15 in the catalogue

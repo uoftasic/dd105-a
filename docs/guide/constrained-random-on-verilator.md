@@ -8,17 +8,19 @@ written into its loop. In [Lab 03](../labs/lab-03-constraints-and-coverage-overv
 generator works on a `rand_packet` instead, a class that adds `rand` fields and constraints to
 Lab 02's `packet`. It calls `randomize()`, which hands the constraints to a solver and lets the
 solver choose the values. That moves the decisions about what the stimulus looks like out of the
-generator's code and into one class, where a test can change them. It also means that what comes
-out depends on how the simulator chooses among the values your constraints allow, and Verilator
-5.050 doesn't always choose the way the SystemVerilog standard says it should.
+generator's code and into one class, where a test can change them. Constraints say which values
+are allowed. How often each allowed value comes out is up to the solver, within the rules the
+SystemVerilog standard sets, and an allowed but lopsided spread breaks no constraint and prints
+no warning. The only way to know you got the spread you meant is to count it.
 
-This page explains what the standard says `randomize()` does, where Verilator 5.050 does the same
-and where it doesn't, and how to check your own constraints by counting what comes out. The
+This page explains what the standard says `randomize()` does, how to check a distribution by
+counting, and what those checks show on Verilator 5.054, the simulator in the course image. The
 examples are in
 [`guide-examples/constrained-random-on-verilator/`](https://github.com/uoftasic/dd105-a/tree/main/guide-examples/constrained-random-on-verilator).
-They're small classes, most of them built on SimProc's ALU operations, and they build with the
-course's `uvm.mk` like every lab. You'll run the same kind of experiment on the router's packet in
-[Lab 03, Part 3](../labs/lab-03-constraints-and-coverage-overview.md#part-3-constraints-the-simulator-honours).
+They're small classes, most of them built on the six operations of SimProc's ALU (Lab 01), and
+they build with the course's `uvm.mk` like every lab: in that folder, `make build`, then
+`make run UVM_TESTNAME=cr_enum_test` and so on for each test named below. You'll check the router's packet lengths the same way in
+[Lab 03, Part 3](../labs/lab-03-constraints-and-coverage-overview.md#part-3-weighting-and-checking-the-lengths).
 
 ## rand fields, constraints and randomize()
 
@@ -48,20 +50,20 @@ constraints is equally likely to be chosen.
 
 ```text
 [ITEM] randomize() returned 1: SHR A=cc B=02
-[ITEM] randomize() returned 1: SHR A=43 B=03
-[ITEM] randomize() returned 1: SHL A=2f B=00
-[ITEM] randomize() returned 1: SHL A=65 B=03
-[ITEM] with { op == SUB; A == B; } returned 1: SUB A=f4 B=f4
-[ITEM] with { op == SUB; A == B; } returned 1: SUB A=35 B=35
-[ITEM] before: SUB A=35 B=35
-[ITEM] with { op == SHL; B == 5; } returned 0: SUB A=e5 B=35
-[ITEM] the same with c_shift off returned 1: SHL A=10 B=05
+[ITEM] randomize() returned 1: OR A=c9 B=24
+[ITEM] randomize() returned 1: SUB A=28 B=7b
+[ITEM] randomize() returned 1: OR A=42 B=fd
+[ITEM] with { op == SUB; A == B; } returned 1: SUB A=09 B=09
+[ITEM] with { op == SUB; A == B; } returned 1: SUB A=b6 B=b6
+[ITEM] before: SUB A=b6 B=b6
+[ITEM] with { op == SHL; B == 5; } returned 0: SUB A=cf B=b6
+[ITEM] the same with c_shift off returned 1: SHL A=a1 B=05
 ```
 
 The call with `{ op == SHL; B == 5; }` can't be satisfied, because `c_shift` says a shift has
-`B` below 4. It returned 0, and the run printed an `UNSATCONSTR` warning naming both constraints.
-The standard says a failed call leaves the variables as they were, but here `A` changed from `35`
-to `e5`. So after the failed call the object held the old `op` and `B` with a new `A`, which is a
+`B` below 4. It returned 0, and the run printed an `UNSATCONSTR` warning that quotes the call.
+The standard says a failed call leaves the variables as they were, but here `A` changed from `b6`
+to `cf`. So after the failed call the object held the old `op` and `B` with a new `A`, which is a
 combination that no call asked for. With `c_shift` switched off, the same call succeeds.
 
 That's why every `randomize()` in Labs 01 to 07 and in the guide examples checks what it
@@ -70,7 +72,7 @@ returned, and most of them stop the run when it's 0, as in
 run BROKEN when any call failed, even if the test itself passed. This run's verdict was:
 
 ```text
- BROKEN: randomize() failed   0.02 s   log: build/runs/cr_item_test-s1/run.log
+ BROKEN: randomize() failed   0.04 s   log: build/runs/cr_item_test-s1/run.log
 ```
 
 ## The solver
@@ -104,111 +106,91 @@ UVM_INFO @ 0: reporter [RNTST] Running test cr_item_test...
 UVM_FATAL labs/common/uvm/dd105_pkg.sv(51) @ 0: reporter [SOLVER] a constrained randomize() failed, so this run cannot randomize anything. Verilator needs VERILATOR_SOLVER="yices-smt2 --incremental" in the environment. Run the test with make, which sets it, or export it before running the simulator by hand.
 ```
 
-To get random values out of the solver, Verilator's runtime (`verilated_random.cpp` in the image)
-picks a random target value for every bit of every `rand` variable, and asks the solver for a
-solution that matches all of those bits. If the targets break a constraint, it gives up one bit's
-target and asks again, and it keeps doing that until the remaining targets fit the constraints. A
-target that lands on an allowed value comes out as it is. A target that lands on a forbidden value
-comes out as an allowed value that differs from it in a bit or two, so the allowed values next to
-forbidden ones come out more often than the others. (A class with an array in it goes through a
-different method in the same file.)
+## Checking a distribution
 
-`alu_op_e` has six names in three bits, so `op inside {[ADD:SHR]}` forbids two of its eight
-codes, `110` and `111`. With that constraint, 1,000 draws in `cr_enum_test` gave:
+The standard says how often values should come out. For a class with no `dist` and no
+`solve...before`, every combination of values that satisfies the constraints is equally likely,
+so an unconstrained `rand` enum is uniform over its names and `op inside {[ADD:SHR]}` gives each
+of the six operations a sixth. A `dist` gives values weights, and `solve...before` changes the
+order in which the solver chooses. Those are the only things that make one legal value more
+likely than another.
+
+To check a class, randomize it $n$ times and count each value. A value that the standard gives
+probability $p$ should come out about $np$ times. Each draw lands on it or doesn't, so its count
+varies from run to run with a standard deviation of $\sqrt{np(1-p)}$. For 1,000 draws of a value
+with $p = 1/6$, that is $166.7 \pm 11.8$. The examples here, Lab 03's numbered experiments
+(`make traps`, which runs `traps/traps.sv` in that lab) and Lab 03's `check_lengths()` all use
+the same rule: a count more than 4 standard deviations from $np$ is
+`OFF`, and a line whose counts are all within 4 is `ok`. A correct class lands outside 4 standard
+deviations about once in 16,000 counts, so `OFF` means that the class or the simulator isn't
+doing what you expected. If a line is close, run more draws or another seed: a real difference
+shows up again, and one that came from chance usually doesn't.
+
+`cr_enum_test` randomizes classes whose only constraint, if any, names the enum, 1,000 times each:
 
 ```text
-[ENUM] op inside {[ADD:SHR]}:             ADD  127  SUB  109  OR  148  NAND  124  SHL  234  SHR  258
+[ENUM] 3 names in 2 bits, no constraint:      317  347  336   ok
+[ENUM] 4 names in 2 bits, no constraint:      250  248  255  247   ok
+[ENUM] 6 names in 3 bits, no constraint:      160  167  179  163  146  185   ok
+[ENUM] 8 names in 3 bits, no constraint:      127  116  111  116  131  138  127  134   ok
+[ENUM] 4 names, v inside {[N4_A:N4_D]}:       250  250  250  250   ok
+[ENUM] 3 names, in a parameterized class:     235  247  262   and 256 values that aren't names   OFF
+[ENUM] op inside {[ADD:SHR]}:             ADD  166  SUB  167  OR  167  NAND  167  SHL  166  SHR  167   ok
+[ENUM] op dist {[ADD:SHR] := 1}:          ADD  161  SUB  166  OR  163  NAND  173  SHL  176  SHR  161   ok
 ```
 
-The six counts add up to 1,000, so every draw obeyed the constraint and none came out as 6 or 7.
-The standard would give each operation about 167, but `SHL` (`100`) and `SHR` (`101`) got about
-twice the share of the others. You get those two codes from `110` and `111` by giving up the
-middle bit's target, so the draws that aimed at the forbidden codes landed there. A constraint
-decides which values can come out, and on this simulator you can't rely on it for how often each
-one does.
+All but one line follow the standard. The lines with `inside` come out closer to even than chance
+allows (250 four times, where the standard deviation is 13.7), which the 4-standard-deviation
+rule doesn't flag. The spread is right, but counts that close suggest that the draws aren't
+independent of each other, which matters only if a test depends on the order in which values
+come.
 
-## Shapes that come out differently here
+The parameterized class is `class free_param #(type T = e3_t); rand T v;`. Its three-name enum
+took the unused code 3 in 256 draws of 1,000, and `randomize()` returned 1 every time with no
+warning. No lab writes a class like that. The labs name every `rand` enum in a constraint, as Lab
+01's `alu_item` does with `op dist {[ADD:SHR] := 1}`, so that the spread it should have is
+written in the class where a reader can check it. The one exception is the `kind` of Lab 03's
+starter packet, which you weight yourself in Part 3.
 
-Lab 03's experiments (`make traps`) and the examples here found five shapes of class and
-constraint for which Verilator 5.050 doesn't do what the standard says. Each section below gives
-a way around it.
+## Weights and other constraints
 
-### A rand enum that no constraint names
-
-The standard makes an unconstrained `rand` enum uniform over its names. On this simulator that
-holds for some enums and not others:
+A `dist` gives each value or range a weight. Under the standard it makes no difference whether you
+write the values as enum names or as numbers. For a range, `:=` gives the weight to every value
+in the range, and `:/` divides it among them. `cr_dist_test` checks each against the spread the
+standard gives:
 
 ```text
-[ENUM] 3 names in 2 bits, no constraint:      317  347  336
-[ENUM] 4 names in 2 bits, no constraint:      813   66   63   58
-[ENUM] 6 names in 3 bits, no constraint:      160  167  179  163  146  185
-[ENUM] 8 names in 3 bits, no constraint:      890   14   12   15   18   10   22   19
-[ENUM] 4 names, v inside {[N4_A:N4_D]}:       245  237  247  271
+[DIST] weights 10/20/30/40 by name:    K_ZERO  105  K_ONES  202  K_SAME  288  K_ANY  405   ok
+[DIST] weights 10/20/30/40 by number:  K_ZERO  105  K_ONES  214  K_SAME  298  K_ANY  383   ok
+[DIST] op dist {[ADD:NAND] := 1, [SHL:SHR] := 1}:   ADD  186  SUB  168  OR  158  NAND  177  SHL  148  SHR  163   ok
+[DIST] op dist {[ADD:NAND] :/ 1, [SHL:SHR] :/ 1}:   ADD  151  SUB  122  OR  124  NAND  113  SHL  228  SHR  262   ok
+[DIST] op dist {0 := 5, 1 := 1, ...}:   ADD  496  SUB  106  OR   97  NAND  102  SHL  101  SHR   98   ok
 ```
 
-Four names in two bits, and eight names in three, fill every code of their bits. Those two enums
-came out as their first name 813 and 890 times in 1,000, with no warning. Line 1 of Lab 03's
-experiments gives 809 for its four-name enum. The three-name and six-name enums came out even. So
-the course names every `rand` enum in a constraint, except the `kind` of Lab 03's starter packet,
-which you weight yourself in Part 3. For an enum whose names fill its bits, `inside` with every
-name is enough, as the last line above shows. For an enum whose names don't fill its bits,
-`inside` gives an uneven spread, as the previous section showed. A `dist` with one range and
-equal weights gave an even one, and that's how Lab 01's `alu_item` writes its `op`:
+In the last line, `...` stands for `2 := 1` to `5 := 1`. With `:=`, each of the six operations
+has a weight of 1, so each gets a sixth. With `:/`, the
+four operations from `ADD` to `NAND` share a weight of 1 and the two shifts share another, so
+each shift gets a quarter and each of the other four an eighth. Mixing the two up is an easy
+mistake that the solver can't catch, because both are legal. Lab 03, Part 3 has you make it on
+the router's packet lengths and catch it with a count.
+
+To the standard, a `dist` is one more constraint, solved together with all the others, including
+those that a call adds with `with`. A call fails only if no value satisfies them all:
 
 ```text
-[ENUM] op dist {[ADD:SHR] := 1}:          ADD  161  SUB  166  OR  163  NAND  173  SHL  176  SHR  161
-```
-
-No lab writes a class that takes the enum's type as a parameter, but the same test tried one
-(`class free_param #(type T = e3_t); rand T v;`). In that class the three-name enum took the
-unused code 3 in 256 draws of 1,000:
-
-```text
-[ENUM] 3 names, in a parameterized class:     235  247  262   and 256 values that aren't names
-```
-
-`randomize()` returned 1 every time, and the run printed no warning.
-
-### A dist written with enum names
-
-A `dist` gives each value or range a weight, and under the standard it makes no difference
-whether you write the values as enum names or as numbers. Here are weights of 10, 20, 30 and 40
-written both ways:
-
-```text
-[DIST] weights 10/20/30/40 by name:    K_ZERO  229  K_ONES  256  K_SAME  267  K_ANY  248
-[DIST] weights 10/20/30/40 by number:  K_ZERO   93  K_ONES  212  K_SAME  291  K_ANY  404
-```
-
-Written with the names, the weights had no effect, and each kind came out about a quarter of the
-time. Written as the numbers 0 to 3, the kinds came out close to 10, 20, 30 and 40 percent. In
-line 2 of Lab 03's experiments, weights of 25, 50 and 25 written with names went wrong in a
-different way, with the 50 on the wrong name. So wherever a `dist` gives values different weights,
-the course writes the values as numbers, as in `kind dist {0 := w_one, 1 := w_mid, 2 := w_max}`.
-
-### A dist and another constraint on the same variable
-
-To the standard, a `dist` is one more constraint, solved together with all the others. Verilator
-5.050 behaves as if it first picks one entry of the `dist` list by weight, and only then solves
-the rest. If the other constraints rule out the entry it picked, the call fails:
-
-```text
-[DIST] op dist {0 := 5, 1 := 1, ...}:   ADD  513  SUB   96  OR   92  NAND  102  SHL   94  SHR  103
-[DIST] op dist {0 := 5, 1 := 1, ...}, then with { op == SUB; }: randomize() failed 921 times in 1000
+[DIST] op dist {0 := 5, 1 := 1, ...}, then with { op == SUB; }: randomize() failed 0 times in 1000
 [DIST] the same with c_op.constraint_mode(0):              randomize() failed 0 times in 1000
 [DIST] op dist {[ADD:SHR] := 1}, then with { op == SUB; }:  randomize() failed 0 times in 1000
 ```
 
-The weights came out right. But asking for `SUB` with the `dist` switched on failed 921 times in
-1,000, which is about the nine draws in ten that picked an entry other than `SUB`. Lab 01's
-`dist` is a single range, which counts as one entry. Whatever it picks allows `SUB`, so asking
-for `SUB` failed 0 times in 1,000.
-
-The same thing happens when the call constrains a different variable, one that depends on the
-variable with the `dist`. This class puts the `dist` on a selector, `kind`, and uses implications to choose `A` from
-`kind`, which is the pattern the labs use:
+The weights themselves are promised only "absent any other constraints". When other constraints
+rule out some of the values, the standard says only that the result satisfies them; it doesn't
+say how the remaining weights are shared out. This class puts the `dist` on a selector, `kind`,
+and chooses `A` from `kind`, which is the pattern the labs use:
 
 ```systemverilog
+typedef enum bit [1:0] {K_ZERO, K_ONES, K_SAME, K_ANY} kind_e;
+
 class vec_kind;
   rand kind_e    kind;
   rand bit [7:0] A, B;
@@ -220,58 +202,64 @@ endclass
 ```
 
 ```text
-[DIST] kind dist, then with { A < 8'h10; }:                   randomize() failed 199 times in 1000
-[DIST]   the calls that worked: K_ZERO 114  K_ONES 0  K_SAME 305  K_ANY 382
+[DIST] kind dist, then with { A < 8'h10; }:                   randomize() failed 0 times in 1000
+[DIST]   the calls that worked: K_ZERO 190  K_ONES 0  K_SAME 329  K_ANY 481   OFF
 [DIST] the same with c_kind.constraint_mode(0):                randomize() failed 0 times in 1000
 ```
 
-`A < 8'h10` rules out `K_ONES`, which has a fifth of the weight, and a fifth of the calls failed.
-A selector is still the better place for a `dist`, because a call then fails only when its
-constraint rules out a whole kind. In line 3 of Lab 03's experiments, `len != 7` made 72 calls in
-1,000 fail with the `dist` on `len` itself, and none with the `dist` on `kind` and `len` chosen
-from it. For a call whose constraint does rule out a kind, switch the `dist` off with
-`constraint_mode(0)`, or build the item without the solver. Lab 03's `close_holes()` builds its
-fill packets with `rand_packet::make()`, because with the packet's weights on,
-`randomize() with { len == 3; }` failed 478 times in 1,000 (also line 3 of its experiments).
+`A < 8'h10` rules out `K_ONES`. Every call worked, and none came out as `K_ONES`, as the
+standard requires. The `OFF` compares the other three with their weights shared out over what's
+left, 10, 30 and 40 of 80 (125, 375 and 500). That's the spread you'd probably want, but the
+standard doesn't promise it, and Verilator 5.054 gave `K_ZERO` more. If a test depends on the
+spread under an extra constraint, count it.
 
-### solve...before
+The same thing shows inside a kind. Lab 03's packet has `kind dist {LEN_ONE := 25, LEN_MID :=
+50, LEN_MAX := 25}` and `(kind == LEN_MID) -> len inside {[2:7]}`. Nothing weights the six
+lengths, so the standard would make them equally likely, but on 5.054 lengths 2 and 3 come out
+about twice as often as 4 to 7 (line 2 of Lab 03's experiments). Where no `dist` or
+`solve...before` was involved, the same simulator spread values evenly in every line of
+`cr_enum_test` except the parameterized class.
 
-`solve big before len` asks the solver to choose `big` first, which changes how often each value
-of `big` comes out without changing which values are legal. In Lab 03's experiment the standard
-gives `big` about 500 times in 1,000 with it and about 125 without, and Verilator gave 33 and 41,
-as if the line weren't there. `cr_solve_test` tries a different shape, where `is_shift` chooses
-between the two shifts and the four other operations:
+## solve...before
 
-```text
-[SOLVE] solve is_shift before op:  is_shift in 665 of 1000;   ADD   51  SUB   77  OR   74  NAND  133  SHL  223  SHR  442
-[SOLVE] without solve...before:    is_shift in 512 of 1000;   ADD   69  SUB  178  OR   58  NAND  183  SHL   64  SHR  448
+`solve is_shift before op` asks the solver to choose `is_shift` first, as if it were the only
+variable, and then `op`. It changes how often each value comes out without changing which values
+are legal. In `cr_solve_test`, `is_shift` chooses between the two shifts and the four other
+operations:
+
+```systemverilog
+rand bit      is_shift;
+rand alu_op_e op;
+constraint c { is_shift  -> op inside {SHL, SHR};
+               !is_shift -> op inside {ADD, SUB, OR, NAND};
+               solve is_shift before op; }
 ```
 
-For `is_shift`, the standard gives about 500 with `solve...before` and about 333 without, because
-two of the six operations are shifts. Verilator's runtime has a separate pass for
-`solve...before`, and in this shape it moved the count from 512 to 665, but neither experiment
-came out at the standard's numbers. So don't use `solve...before` to shape a distribution on this
-simulator. If you want `is_shift` half the time, ask for it with a `dist`, which gave 502 in
-1,000:
+The second line below is the same class without `solve...before`, and the third replaces it with
+`is_shift dist {0 := 1, 1 := 1}`:
 
 ```text
-[SOLVE] is_shift dist {0:=1, 1:=1}: is_shift in 502 of 1000;   ADD   56  SUB   53  OR  196  NAND  193  SHL   59  SHR  443
+[SOLVE] solve is_shift before op:  is_shift in 487 of 1000 ok;   ADD   79  SUB  125  OR  115  NAND  194  SHL  175  SHR  312   op OFF
+[SOLVE] without solve...before:    is_shift in 334 of 1000 ok;   ADD  167  SUB  167  OR  166  NAND  166  SHL  166  SHR  168   op ok
+[SOLVE] is_shift dist {0:=1, 1:=1}: is_shift in 502 of 1000 ok;   ADD   56  SUB   53  OR  196  NAND  193  SHL   59  SHR  443   op OFF
 ```
 
-The operations within each half still aren't even (`SHR` 443 against `SHL` 59). As in
-"The solver" above, this simulator doesn't choose evenly among the values a constraint allows, although
-giving up one bit's target at a time doesn't by itself explain why `SHR` wins over `SHL` here. If
-the spread of the operations matters to your test, count it.
+With `solve...before`, the standard gives `is_shift` half the draws, and then each shift a quarter
+and each of the other four an eighth. Without it, each of the six operations is equally likely,
+so `is_shift` comes out a third of the time. Asking for `is_shift` half the time with a `dist`
+gives the same spread as `solve...before`. Verilator 5.054 got `is_shift` right on all three lines,
+but on the two lines that weight it, the operations within each half came out uneven (`SHR` 443
+against `SHL` 59). It's the same pattern as Lab 03's lengths: once a `dist` or `solve...before`
+weights a selector, the values the selector leaves open aren't spread evenly. Line 4 of Lab 03's
+experiments counts only the variable that is solved first, and it comes out as the standard says.
 
-### unique and sum() on arrays
+## Arrays: unique and sum()
 
-Verilator accepts `unique {a}` on an array but doesn't enforce it. In line 6 of Lab 03's
-experiments, four random 4-bit values repeated a value in 315 draws of 1,000, which is about the
-one draw in three that you'd get with no constraint at all. On four separate variables, as
-`unique {w, x, y, z}`, it works, and no value repeated in 1,000 draws. `lens.sum() == 8` on a
-dynamic array can't be solved at all and failed 20 times in 20, while the same constraint on a
-fixed-size array works. That's why Lab 03's `fill_plan` has `lens[8]`, with a 0 meaning
-"no packet".
+`unique {a}` forbids any two elements of `a` from being equal, and in line 6 of Lab 03's
+experiments no draw of four 4-bit values repeated one. `lens.sum() == 8` works on a fixed-size
+array, but on a dynamic array Verilator 5.054 can't solve it, and line 5 of the experiments failed
+20 times in 20. That's why the class in Lab 03 that plans a list of packet lengths, `fill_plan`,
+has a fixed array `lens[8]`, with a 0 meaning "no packet".
 
 ## Seeds
 
@@ -287,44 +275,46 @@ ours with the same seed.
 
 ## Counting what came out
 
-The four-name enum that came out as its first name 813 times in 1,000 broke no constraint and
-printed no warning, and its run passed. In a testbench with a design in it, the scoreboard
-wouldn't have noticed either, because it checks the design's answers and not how often each input
-was sent. The tests on this page found it by counting the values in arrays of their own. In Lab 03
-you count with a covergroup instead, and its first run shows about a third of the router's
-packets 1 beat long and a third 8 beats long (260 and 270 of 800), because the packet's length
-comes from a three-name enum, `kind`, that no constraint weighted.
-[Functional coverage you can read](functional-coverage-you-can-read.md) explains how to read
-those counts.
+A spread that isn't what you meant breaks no constraint and prints no warning, and in a
+testbench with a design in it the scoreboard won't notice either, because it checks the design's
+answers and not how often each input was sent. The tests on this page count values in arrays of
+their own. In Lab 03 you count in two ways. A covergroup counts what the stimulus reached, and
+its first run shows about a third of the router's packets 1 beat long and a third 8 beats long
+(265 and 280 of 800), because the packet's length comes from a three-name enum, `kind`, that no
+constraint weights. Then `check_lengths()` compares the lengths of the random packets with the
+test plan's weights, with the 4-standard-deviation rule above, and fails the test when they
+don't match. [Functional coverage you can read](functional-coverage-you-can-read.md) explains how
+to read the covergroup's counts.
 
 ## Check yourself
 
 1. A transaction has `rand bit [1:0] dst;` and `rand mode_e mode;`, where `mode_e` has four
-   names in two bits, and no constraint mentions `mode`. What do you expect 1,000 draws to give,
-   and what do you add?
+   names, and no constraint mentions `mode`. How many of each name should 1,000 draws give, and
+   what range of counts would you accept for each?
 
    <details>
    <summary>Answer</summary>
 
-   Expect the first name about four times in five (813 here and 809 in Lab 03), with no warning.
-   Add a constraint that names `mode`. Because its four names fill its two bits, `mode inside {...}`
-   with all four names is enough, and that gave an even spread above. For an enum whose names
-   don't fill their bits, use a `dist` with one range and equal weights, as Lab 01's `alu_item`
-   does.
+   The standard makes an unconstrained enum uniform over its names, so 250 each. The standard
+   deviation is $\sqrt{1000 \times 0.25 \times 0.75} \approx 13.7$, so 4 standard deviations
+   accept 195 to 305. Count them to check: Verilator 5.054 gave 250, 248, 255 and 247 for such an
+   enum above. Then add a constraint that names `mode` anyway, so that the spread you want is
+   written in the class.
 
    </details>
 
-2. An ALU item has `constraint c_op { op dist {0 := 2, 1 := 1, 2 := 1, 3 := 1, 4 := 1, 5 := 1}; }`.
-   A directed sequence calls `req.randomize() with { op == NAND; }`. What happens, and what are
-   two ways to fix it?
+2. A test plan asks for operations in the ratio 2:1:1:1:1:1, `ADD` twice as often as each of the
+   others. Someone writes `op dist {ADD := 2, [SUB:SHR] :/ 5}`. Does that give the plan's spread,
+   and how would you check?
 
    <details>
    <summary>Answer</summary>
 
-   About six calls in seven fail. The simulator picks an entry of the `dist` first, and only the
-   entry for 3 (`NAND`), which has a seventh of the weight, satisfies `op == NAND`. Either switch
-   the `dist` off for the call with `req.c_op.constraint_mode(0)`, or set `op` by hand without
-   calling `randomize()`, as Lab 01's directed sequence does.
+   `:/ 5` shares a weight of 5 among the five operations from `SUB` to `SHR`, 1 each, so the
+   weights are 2, 1, 1, 1, 1, 1, which is what the plan asks for: `ADD` gets $2/7$ and each of the
+   others $1/7$. With `:=` instead, each of the five would get 5 and `ADD` only $2/27$. Either
+   way, the check is the same: randomize the class, count each operation, and compare each count
+   with $np$ and 4 standard deviations, as `cr_dist_test` does.
 
    </details>
 
@@ -335,8 +325,8 @@ those counts.
    <summary>Answer</summary>
 
    A failed `randomize()` means that at least one item wasn't what the test asked for. On this
-   simulator the failed call can also change some of the item's fields (`A` went from `35` to
-   `e5` above), so the item may hold a mix of old and new values. A pass then says only that the
+   simulator the failed call can also change some of the item's fields (`A` went from `b6` to
+   `cf` above), so the item may hold a mix of old and new values. A pass then says only that the
    router handled whatever was sent, and that isn't the stimulus the test describes.
 
    </details>
@@ -344,22 +334,17 @@ those counts.
 ## Further reading
 
 ChipVerify's SystemVerilog pages cover each construct here with longer examples. Their output
-comes from commercial simulators, so where Verilator 5.050 differs, trust the counts on this page
-and in Lab 03.
+comes from commercial simulators. Wherever a spread matters, count it on the simulator you use.
 
 - [SystemVerilog Randomization](https://chipverify.com/systemverilog/systemverilog-randomization)
 - [Constraint Blocks](https://chipverify.com/systemverilog/systemverilog-constraint-blocks)
 - [Inline Constraints](https://chipverify.com/systemverilog/systemverilog-inline-constraints).
-  On Verilator 5.050, an inline constraint on a variable that has a `dist` fails whenever the
-  `dist` picked an entry that the inline constraint rules out (see "A dist and another constraint
-  on the same variable" above).
 - [Constraints](https://chipverify.com/systemverilog/systemverilog-constraints). One of its
   `dist` examples names a variable `priority`, which is a SystemVerilog keyword, so that example
-  doesn't compile. Another gives its weights to enum names, and on Verilator you should write
-  those values as numbers.
+  doesn't compile.
 - [solve before](https://chipverify.com/systemverilog/systemverilog-solve-before) explains
-  correctly what the standard means, but Verilator 5.050 doesn't produce the distributions it
-  shows.
+  correctly what the standard means. Verilator 5.054 gave the variable solved first the spread it
+  shows in `cr_solve_test`, but not the variable solved after it.
 - [Soft Constraints](https://chipverify.com/systemverilog/systemverilog-soft-constraints). It
   says that the solver decides which of two conflicting soft constraints wins. The standard fixes
   the order: a later one beats an earlier one, a derived class beats its base, and an inline
